@@ -8,6 +8,10 @@
 //! | planes | `--planes-dir` | `BITPLANE_PLANES_DIR` | `planes_dir` | `~/planes` |
 //! | projects | `--projects-dir` | `BITPLANE_PROJECTS_DIR` | `projects_dir` | `$XDG_DATA_HOME/bitplane/projects` |
 //!
+//! `~` is `BITPLANE_HOME_DIR` when absolute, else the user's home, as
+//! sessiond and the gateway resolve it. It only replaces the home: every
+//! setting above still beats it, and a set `XDG_*` variable is not under it.
+//!
 //! XDG is honoured on macOS too, rather than `~/Library/Application Support`: a
 //! developer who has set `XDG_DATA_HOME` means it. The planes directory is
 //! deliberately **not** under XDG — it holds the user's actual working trees and
@@ -121,6 +125,15 @@ impl Environment for SystemEnvironment {
     }
 }
 
+/// `BITPLANE_HOME_DIR` when absolute, else the user's home.
+pub fn home_dir(environment: &impl Environment) -> Option<PathBuf> {
+    environment
+        .var("BITPLANE_HOME_DIR")
+        .map(PathBuf::from)
+        .filter(|dir| dir.is_absolute())
+        .or_else(|| environment.home())
+}
+
 /// `config.toml`, which may not be there.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 struct Config {
@@ -221,12 +234,9 @@ fn xdg_directory(
 }
 
 fn home(environment: &impl Environment) -> Result<PathBuf, EngineError> {
-    environment
-        .home()
-        .ok_or_else(|| EngineError::InvalidRequest {
-            message: "there is no home directory to resolve bitplane's directories against"
-                .to_owned(),
-        })
+    home_dir(environment).ok_or_else(|| EngineError::InvalidRequest {
+        message: "there is no home directory to resolve bitplane's directories against".to_owned(),
+    })
 }
 
 fn config_error(path: &Path, message: impl Into<String>) -> EngineError {
@@ -388,6 +398,57 @@ mod tests {
             Directories::resolve(&DirectoryOverrides::default(), &environment).unwrap();
 
         assert_eq!(directories.planes(), Path::new("/home/alfonz/planes"));
+    }
+
+    #[test]
+    fn bitplane_home_dir_replaces_the_home_every_default_is_under() {
+        let environment = FakeEnvironment::at("/home/alfonz").with("BITPLANE_HOME_DIR", "/scoped");
+
+        let directories =
+            Directories::resolve(&DirectoryOverrides::default(), &environment).unwrap();
+
+        assert_eq!(directories.planes(), Path::new("/scoped/planes"));
+        assert_eq!(
+            directories.projects(),
+            Path::new("/scoped/.local/share/bitplane/projects")
+        );
+    }
+
+    #[test]
+    fn every_other_setting_beats_bitplane_home_dir() {
+        let environment = FakeEnvironment::at("/home/alfonz")
+            .with("BITPLANE_HOME_DIR", "/scoped")
+            .with("BITPLANE_PLANES_DIR", "/work/planes")
+            .with("XDG_DATA_HOME", "/data");
+
+        let directories =
+            Directories::resolve(&DirectoryOverrides::default(), &environment).unwrap();
+
+        assert_eq!(directories.planes(), Path::new("/work/planes"));
+        assert_eq!(directories.projects(), Path::new("/data/bitplane/projects"));
+    }
+
+    #[test]
+    fn the_config_is_found_and_its_tilde_expanded_under_bitplane_home_dir() {
+        let dir = scratch_dir("directories-bitplane-home");
+        let config = dir.join(".config/bitplane/config.toml");
+        std::fs::create_dir_all(config.parent().unwrap()).unwrap();
+        std::fs::write(&config, "version = 1\nplanes_dir = \"~/work/planes\"\n").unwrap();
+
+        let environment =
+            FakeEnvironment::at("/home/alfonz").with("BITPLANE_HOME_DIR", dir.to_str().unwrap());
+
+        let directories =
+            Directories::resolve(&DirectoryOverrides::default(), &environment).unwrap();
+
+        assert_eq!(directories.planes(), dir.join("work/planes"));
+    }
+
+    #[test]
+    fn a_relative_bitplane_home_dir_is_ignored() {
+        let environment = FakeEnvironment::at("/home/alfonz").with("BITPLANE_HOME_DIR", "rel");
+
+        assert_eq!(home_dir(&environment), Some(PathBuf::from("/home/alfonz")));
     }
 
     #[test]

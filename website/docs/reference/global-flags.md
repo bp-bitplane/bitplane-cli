@@ -75,6 +75,10 @@ The config file itself resolves by **flag > environment > default**:
 `--config`, then `BITPLANE_CONFIG`, then
 `$XDG_CONFIG_HOME/bitplane/config.toml`.
 
+`~` is `BITPLANE_HOME_DIR` when it is an absolute path, else your home. It
+replaces only the home: a flag, variable or config value above still wins, and
+so does a set `XDG_DATA_HOME` or `XDG_CONFIG_HOME`.
+
 `XDG_DATA_HOME` falls back to `~/.local/share` and `XDG_CONFIG_HOME` to
 `~/.config`, on macOS as well as Linux — a developer who has set `XDG_DATA_HOME`
 means it.
@@ -158,13 +162,14 @@ waiver named.
 
 ## Environment variables
 
-`bp` reads three:
+`bp` reads four:
 
 | variable | what it sets |
 | --- | --- |
 | `BITPLANE_PLANES_DIR` | the planes directory |
 | `BITPLANE_PROJECTS_DIR` | the projects directory |
 | `BITPLANE_CONFIG` | the config file |
+| `BITPLANE_HOME_DIR` | the home every default above, and a member path's `~`, resolve under |
 
 It **writes** eight more into every script it runs, and reads none of them back.
 Those are documented on [`bp run`](./plane/run.md#environment).

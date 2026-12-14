@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use crate::add::{self, AddContext};
 use crate::create::{self, CreateContext};
 use crate::destroy::{self, TeardownContext};
-use crate::directories::{Directories, Environment, SystemEnvironment};
+use crate::directories::{Directories, SystemEnvironment, home_dir};
 use crate::engine::{Engine, Reader};
 use crate::error::EngineError;
 use crate::git::{GitPrerequisite, GitVersion, SystemGit};
@@ -49,7 +49,7 @@ impl LocalEngine {
             directories,
             prerequisite: GitPrerequisite::new(SystemGit::new()),
             git: Git::new(),
-            home: SystemEnvironment.home(),
+            home: home_dir(&SystemEnvironment),
             interrupt: Interrupt::never(),
             on_lock_wait: Box::new(|_| {}),
             on_script_output: Box::new(|_| {}),

@@ -50,7 +50,7 @@ pub mod worktrees;
 #[doc(hidden)]
 pub mod testing;
 
-pub use directories::{Directories, DirectoryOverrides, Environment, SystemEnvironment};
+pub use directories::{Directories, DirectoryOverrides, Environment, SystemEnvironment, home_dir};
 pub use engine::{Engine, Reader};
 pub use error::{BranchWanted, EngineError, ErrorEnvelope, Occupant, Problem, Teardown};
 pub use exit::ExitCode;
