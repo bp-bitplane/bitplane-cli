@@ -19,7 +19,7 @@ pub enum Status {
     Implemented,
     InProgress,
     NotImplemented,
-    /// A shared page — exit codes, global flags — that documents no one command.
+    /// A shared page — global flags, member syntax — that documents no one command.
     Unstated,
 }
 

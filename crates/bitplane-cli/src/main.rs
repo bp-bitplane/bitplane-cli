@@ -66,11 +66,11 @@ impl Input {
 /// repeated per command.
 #[derive(Debug, Args)]
 struct GlobalFlags {
-    /// Where plane directories live for this invocation.
+    /// Where plane roots live for this invocation.
     #[arg(long, global = true, value_name = "path")]
     planes_dir: Option<PathBuf>,
 
-    /// Where project directories live for this invocation.
+    /// Where project roots live for this invocation.
     #[arg(long, global = true, value_name = "path")]
     projects_dir: Option<PathBuf>,
 
@@ -101,7 +101,7 @@ enum Command {
     /// Report git's own status across every member of a plane.
     Status(StatusArgs),
 
-    /// Remove every worktree in a plane and the plane directory with them.
+    /// Remove every worktree in a plane and the plane root with them.
     Destroy(DestroyArgs),
 
     /// Take members out of a plane, leaving the rest of the plane alone.

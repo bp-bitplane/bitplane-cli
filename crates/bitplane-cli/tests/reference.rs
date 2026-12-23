@@ -3,8 +3,9 @@
 //! Every example on every page under `tests/reference/pages/` is an
 //! invocation and the bytes it printed. This suite stages the world each one
 //! assumes, runs the command **as the page writes it**, and asserts the page's
-//! own text against what came back — so a page and the binary cannot disagree
-//! without CI saying so.
+//! own text against what came back — so these pages and the binary cannot
+//! disagree without CI saying so. The pages are a copy of the published
+//! reference's examples, and nothing here checks the copy against it.
 //!
 //! Three things make that possible without rewriting the docs:
 //!
@@ -20,7 +21,7 @@
 //!   person can say what has to exist for it to print that.
 //!
 //! **An example with no case fails this suite.** Adding a command means adding
-//! its cases; there is no way to document an invocation and leave it
+//! its cases; there is no way to put an invocation on a page here and leave it
 //! unasserted.
 //!
 //! A case for something that is not built yet is marked
@@ -303,9 +304,20 @@ fn attempt(case: &Case, example: &Example, page: &Page) -> Result<(), String> {
 fn both_renderings(world: &World, example: &Example) -> Result<(), String> {
     let run = world.run_with(&example.command, &["--json"]);
 
-    // A fan-out that partly failed answers with its rows as well.
-    if example.stdout.is_empty() && !run.stdout.is_empty() {
-        return Err(format!("  --json put a failure on stdout: {}", run.stdout));
+    // A fan-out that partly failed answers with its rows as well, as JSON.
+    match example.stdout.is_empty() {
+        true if !run.stdout.is_empty() => {
+            return Err(format!("  --json put a failure on stdout: {}", run.stdout));
+        }
+        true => {}
+        false => {
+            serde_json::from_str::<serde_json::Value>(run.raw_stdout.trim()).map_err(|err| {
+                format!(
+                    "  --json did not render the rows as JSON ({err}): {}",
+                    run.stdout
+                )
+            })?;
+        }
     }
 
     // The bytes, not the normalisation: rewriting what bitplane quotes from git
