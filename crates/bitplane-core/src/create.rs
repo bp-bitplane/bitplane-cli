@@ -21,7 +21,7 @@
 //! collected **before the claim**, so the common mistake fails with nothing
 //! created at all.
 //!
-//! Under **`--here`** the plane directory is the one the user is standing in:
+//! Under **`--here`** the plane root is the one the user is standing in:
 //! step 1 becomes `mkdir <plane-dir>/.bitplane/`, and the abort path empties the
 //! directory rather than removing it, because the user made it, not `bp`.
 //!
@@ -282,14 +282,14 @@ fn branch_named(branch: Option<&str>, members: &[String]) -> Option<String> {
 }
 
 /// Takes back everything this run put in a source repo, then the plane
-/// directory.
+/// root.
 ///
 /// Driven from what the **source repos** say, not from the rows: a real Ctrl-C
 /// reaches the whole process group, so a `git worktree add` can be killed after
 /// registering its admin entry and before answering. That member's row is
 /// `Failed`, and unwinding only the `Ok` rows would leave the entry — and the
 /// branch — behind in a repo bitplane does not own, pointing into a plane
-/// directory about to be deleted.
+/// root about to be deleted.
 ///
 /// An interrupted run still answers `Ok`: the rows are what happened, and the
 /// exit code says it was interrupted. A failed one answers `Err`, because the

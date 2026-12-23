@@ -38,7 +38,7 @@ const MAX_WORKERS: usize = 4;
 /// left to land and are then unwound.
 pub fn build(
     planned: &[PlannedMember],
-    plane_directory: &Path,
+    plane_root: &Path,
     git: &Git,
     interrupt: Interrupt,
     progress: ProgressSink<'_>,
@@ -65,7 +65,7 @@ pub fn build(
                         let report =
                             |state| progress(&ProgressEvent::worktree(&member.reference, state));
                         report(StepState::Started);
-                        let added = add_worktree(member, plane_directory, git);
+                        let added = add_worktree(member, plane_root, git);
                         report(StepState::of(&added));
                         match added {
                             Ok(created) => Outcome::Ok(created),
@@ -102,7 +102,7 @@ pub fn build(
 /// Ctrl-C reaches the whole process group, so a `git worktree add` can be killed
 /// after registering its admin entry and before answering. That member's row is
 /// `Failed`, and unwinding only the `Ok` rows would leave the entry — and the
-/// branch — behind in a repo pointing into a plane directory about to be
+/// branch — behind in a repo pointing into a plane root about to be
 /// emptied.
 ///
 /// The worktree first, then the branch — `git branch -D` refuses a branch some
@@ -110,7 +110,7 @@ pub fn build(
 /// dangling if the second step fails.
 pub fn take_back(
     member: &PlannedMember,
-    plane_directory: &Path,
+    plane_root: &Path,
     git: &Git,
 ) -> Result<bool, EngineError> {
     let mut took_anything = false;
@@ -118,7 +118,7 @@ pub fn take_back(
     // Matched on git's own recorded path rather than on the one bitplane passed
     // in: git canonicalises at `worktree add` time, so `/tmp/…` comes back as
     // `/private/tmp/…` on macOS and the two never compare equal.
-    let inside = canonical(plane_directory);
+    let inside = canonical(plane_root);
     for entry in git.worktrees(&member.source)? {
         if !canonical(&entry.path).starts_with(&inside) {
             continue;
@@ -151,10 +151,10 @@ pub fn take_back(
 
 fn add_worktree(
     member: &PlannedMember,
-    plane_directory: &Path,
+    plane_root: &Path,
     git: &Git,
 ) -> Result<CreatedMember, EngineError> {
-    let at = member.path.under(plane_directory);
+    let at = member.path.under(plane_root);
 
     if let Some(parent) = at.parent() {
         std::fs::create_dir_all(parent).map_err(|err| EngineError::io(parent, err))?;

@@ -24,7 +24,7 @@ use serde::{Deserialize, Serialize};
 use crate::error::EngineError;
 use crate::project_dir::{BIN_DIR_NAME, REPO_DIR_NAME};
 
-/// The path segment at a plane directory's root that belongs to bitplane.
+/// The path segment in a plane root that belongs to bitplane.
 pub const RESERVED_SEGMENT: &str = ".bitplane";
 
 /// The sigil that marks the project arm of a [`MemberRef`].
@@ -69,7 +69,7 @@ pub enum MemberRef {
 #[cfg_attr(feature = "typescript", specta(type = String))]
 pub struct ProjectName(String);
 
-/// Where a member's worktree lives, relative to the plane directory root.
+/// Where a member's worktree lives, relative to the plane root.
 ///
 /// Derived from the member's source **once, at create time**, and never
 /// recomputed — so an existing plane keeps the layout it was built with when
@@ -89,10 +89,10 @@ impl MemberRef {
         }
     }
 
-    /// Where this member's worktree goes, relative to the plane directory root.
+    /// Where this member's worktree goes, relative to the plane root.
     ///
     /// The derivation is the last two segments of the source, per the layout
-    /// table in `CONTEXT.md`: `git@gitlab.com:acme/codestyle.git` and
+    /// table on the docs' member syntax page: `git@gitlab.com:acme/codestyle.git` and
     /// `~/projects/bitplane` become `acme/codestyle` and `projects/bitplane`.
     pub fn worktree_path(&self, source: &Path) -> Result<WorktreePath, EngineError> {
         let derived = WorktreePath::derived_from(source)?;
@@ -198,7 +198,7 @@ impl ProjectName {
 
 impl WorktreePath {
     /// Reads a `plane.toml` member key, refusing everything that would let a
-    /// hand-edited file aim a later `destroy` outside the plane directory
+    /// hand-edited file aim a later `destroy` outside the plane root
     /// (ADR-0008).
     pub fn parse(key: &str) -> Result<WorktreePath, MalformedWorktreePath> {
         if key.is_empty() {
@@ -231,9 +231,9 @@ impl WorktreePath {
         Ok(derived)
     }
 
-    /// This path under `plane_directory`.
-    pub fn under(&self, plane_directory: &Path) -> PathBuf {
-        plane_directory.join(&self.0)
+    /// This path under `plane_root`.
+    pub fn under(&self, plane_root: &Path) -> PathBuf {
+        plane_root.join(&self.0)
     }
 
     pub fn as_path(&self) -> &Path {
@@ -607,7 +607,7 @@ mod tests {
     }
 
     #[test]
-    fn a_member_key_resolves_under_the_plane_directory_it_belongs_to() {
+    fn a_member_key_resolves_under_the_plane_root_it_belongs_to() {
         let key = WorktreePath::parse("acme/codestyle").unwrap();
 
         assert_eq!(

@@ -40,7 +40,7 @@ fn a_plane_destroys_to_nothing() {
         assert!(removed.waived.is_empty(), "nothing had to be waived");
     }
 
-    assert!(!plane.directory.exists(), "the plane directory goes too");
+    assert!(!plane.directory.exists(), "the plane root goes too");
     for repository in [&alpha, &beta] {
         assert_eq!(
             worktrees_of(repository),
@@ -242,7 +242,7 @@ fn no_branch_is_deleted_in_a_repo_bitplane_does_not_own() {
 }
 
 #[test]
-fn anything_in_the_plane_directory_that_no_member_names_goes_with_it() {
+fn anything_in_the_plane_root_that_no_member_names_goes_with_it() {
     let host = Host::new("destroy-scratch");
     let alpha = host.repository("alpha");
     let plane = host.plane(&[&alpha], "feat-login");

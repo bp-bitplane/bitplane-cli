@@ -60,7 +60,7 @@ export type CreatedMember = {
 	 *  colleague's work and starting your own.
 	 */
 	created_branch: boolean,
-	/**  Where the worktree is, relative to the plane directory. */
+	/**  Where the worktree is, relative to the plane root. */
 	path: WorktreePath,
 	/**  Whether the abort path took it back again. */
 	unwound: boolean,
@@ -266,7 +266,7 @@ legal_keys: string[] } |
 /**  Whether the unwind itself failed, leaving a directory behind. */
 remnant: boolean; 
 /**
- *  Whether the plane directory was the user's before `create` ran
+ *  Whether the plane root was the user's before `create` ran
  *  (`--here`), so the unwind emptied it rather than removing it.
  */
 kept_directory: boolean } | 
@@ -506,7 +506,7 @@ ahead: number } |
 { work: "unreadable"; message: string };
 
 /**
- *  What `create` found at a plane directory it could not claim.
+ *  What `create` found at a plane root it could not claim.
  * 
  *  Three different things, so the remedy names what is actually there rather
  *  than saying "already in use" and leaving the user to look.
@@ -515,7 +515,7 @@ export type Occupant =
 /**  A plane, complete. */
 "plane" | 
 /**
- *  A plane directory whose `create` never finished. Nothing in it is the
+ *  A plane root whose `create` never finished. Nothing in it is the
  *  user's, so it is safe to discard.
  */
 "latched_remnant" | 
@@ -686,7 +686,7 @@ export type PlaneCreated = {
 	 */
 	remnant: boolean,
 	/**
-	 *  Whether the plane directory was the user's before `create` ran
+	 *  Whether the plane root was the user's before `create` ran
 	 *  (`--here`), so an abort empties it rather than removing it. Left out of
 	 *  the wire when unset, so a `--here` plane answers exactly as any other.
 	 */
@@ -874,7 +874,7 @@ export type PlaneView = {
 	id: string,
 	directory: string,
 	/**
-	 *  The plane directory's birth time, RFC 3339. Absent where the filesystem
+	 *  The plane root's birth time, RFC 3339. Absent where the filesystem
 	 *  cannot supply one, and nothing gates on it (ADR-0008).
 	 */
 	created_at: string | null,
@@ -1041,7 +1041,7 @@ export type RemovedMember = {
 	 *  the source repo could not be asked.
 	 */
 	branch: string | null,
-	/**  Where the worktree was, relative to the plane directory. */
+	/**  Where the worktree was, relative to the plane root. */
 	path: WorktreePath,
 	/**  What became of that branch. */
 	disposition: BranchDisposition,
@@ -1154,7 +1154,7 @@ export type ScriptOutcome = {
 	project: ProjectName | null,
 	/**
 	 *  Where the merged output was tee'd. bitplane never cleans these up;
-	 *  `destroy` removes them with the plane directory.
+	 *  `destroy` removes them with the plane root.
 	 */
 	log: string,
 	/**  RFC 3339, in UTC. */
@@ -1229,7 +1229,7 @@ export type VersionInfo = {
 };
 
 /**
- *  Where a member's worktree lives, relative to the plane directory root.
+ *  Where a member's worktree lives, relative to the plane root.
  * 
  *  Derived from the member's source **once, at create time**, and never
  *  recomputed — so an existing plane keeps the layout it was built with when

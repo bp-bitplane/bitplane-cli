@@ -7,8 +7,8 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 authors = ["Denis Homolík"]
-repository = "https://github.com/AlfonzAlfonz/bitplane"
-homepage = "https://alfonzalfonz.github.io/bitplane/"
+repository = "https://github.com/bp-bitplane/bitplane-cli"
+homepage = "https://bitplane.cloud"
 
 [workspace.dependencies]
 bitplane-core = { path = "crates/bitplane-core" }

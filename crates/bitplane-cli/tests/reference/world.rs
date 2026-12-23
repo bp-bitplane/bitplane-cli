@@ -261,14 +261,14 @@ impl World {
         self.planes().join(id)
     }
 
-    /// A plane directory `create` claimed, latched, and never put anything in.
+    /// A plane root `create` claimed, latched, and never put anything in.
     ///
     /// Built rather than created-and-latched because the page that shows it
     /// goes on to create a member on a branch, and a real half-built plane
     /// would already be holding that branch.
     pub fn latched_remnant(&self, id: &str) {
         let plane = self.planes().join(id);
-        fs::create_dir_all(&plane).expect("claim the plane directory");
+        fs::create_dir_all(&plane).expect("claim the plane root");
         fs::write(
             plane.join("plane.toml"),
             format!("version = 1\nid = \"{id}\"\n\n[members]\n"),
@@ -294,7 +294,7 @@ impl World {
     /// Latches a plane: `create` claimed the directory and never finished.
     pub fn latch(&self, id: &str) {
         let latch = self.planes().join(id).join(".bitplane");
-        fs::create_dir_all(&latch).expect("the plane directory is there");
+        fs::create_dir_all(&latch).expect("the plane root is there");
         fs::write(latch.join("incomplete"), "").expect("write the latch");
     }
 

@@ -2,33 +2,20 @@
 
 How the engineering skills should consume this repo's domain documentation when exploring the codebase.
 
-This repo is **single-context**: one `CONTEXT.md` and one `docs/adr/` at the repo root.
+The domain is documented on [bitplane.cloud](https://bitplane.cloud/docs/cli), whose source is [bitplane-docs](https://github.com/bp-bitplane/bitplane-docs). This repo keeps only its ADRs, in `docs/adr/`.
 
 ## Before exploring, read these
 
-- **`CONTEXT.md`** at the repo root — the glossary and domain overview.
-- **`docs/adr/`** — read ADRs that touch the area you're about to work in.
-
-If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily when terms or decisions actually get resolved.
-
-## File structure
-
-```
-/
-├── CONTEXT.md
-├── docs/adr/
-│   ├── 0001-example-decision.md
-│   └── 0002-another-decision.md
-└── src/
-```
-
-If this repo ever splits into multiple bounded contexts, add a root `CONTEXT-MAP.md` pointing at one `CONTEXT.md` per context (with `src/<context>/docs/adr/` for context-scoped decisions) and update this file.
+- **[The CLI's glossary](https://bitplane.cloud/docs/cli/glossary)**: the terms that belong to `bp`.
+- **[The protocol's glossary](https://protocol.bitplane.cloud/reference/glossary)**: the terms every bitplane tool shares, such as plane, member and project.
+- **[The CLI's docs](https://bitplane.cloud/docs/cli)**: concepts, guides and a reference page per command.
+- **`docs/adr/`**: read ADRs that touch the area you're about to work in.
 
 ## Use the glossary's vocabulary
 
-When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in `CONTEXT.md`. Don't drift to synonyms the glossary explicitly avoids.
+When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in the two glossaries. Don't drift to synonyms the glossary explicitly avoids.
 
-If the concept you need isn't in the glossary yet, that's a signal — either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`).
+If the concept you need isn't in the glossary yet, that's a signal — either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`). New terms land as a PR to the repo whose glossary owns them, `bitplane-docs` or `bitplane-protocol`, not in a file here.
 
 ## Flag ADR conflicts
 

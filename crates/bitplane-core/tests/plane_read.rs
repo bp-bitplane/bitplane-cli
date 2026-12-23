@@ -8,7 +8,7 @@
 //! Two properties are asserted structurally rather than by inspection, because
 //! they are the ones that would rot silently:
 //!
-//! - **A read never writes.** The whole plane directory is walked before and
+//! - **A read never writes.** The whole plane root is walked before and
 //!   after every read, and the two listings must be identical — no lock
 //!   sentinel, no rewritten `plane.toml`, nothing repaired.
 //! - **A cheap read starts no git.** The engine is pointed at a stub `git` that
@@ -309,7 +309,7 @@ fn gits_own_prunable_needs_the_full_tier_and_the_cheap_one_never_asks() {
 }
 
 #[test]
-fn the_creation_time_is_the_plane_directorys_own_birth_time_or_nothing() {
+fn the_creation_time_is_the_plane_roots_own_birth_time_or_nothing() {
     let host = Host::new("created-at");
     let alpha = host.repository("alpha");
     let created = host.create(&[&alpha], "feat-a", Some("auth-work"));
@@ -364,7 +364,7 @@ fn nested_planes_resolve_to_the_innermost_one() {
     let alpha = host.repository("alpha");
     let outer = host.create(&[&alpha], "feat-a", Some("outer"));
 
-    // A plane directory inside another plane's directory. Contrived, but it is
+    // A plane root inside another plane's directory. Contrived, but it is
     // the only case where "innermost wins" is observable.
     let inner = outer.directory.join("repos/alpha/inner");
     fs::create_dir_all(&inner).unwrap();
@@ -444,7 +444,7 @@ fn a_plane_id_that_is_not_one_path_segment_is_refused() {
 }
 
 #[test]
-fn a_plane_directory_reached_through_a_symlink_keeps_the_name_it_has_here() {
+fn a_plane_root_reached_through_a_symlink_keeps_the_name_it_has_here() {
     let host = Host::new("list-symlinked-plane");
     let elsewhere = host.root.join("elsewhere");
     fs::create_dir_all(&elsewhere).unwrap();
@@ -774,11 +774,11 @@ impl Host {
         self.engine().plane_status(PlaneStatusRequest { plane })
     }
 
-    /// A plane directory holding exactly the plane file given — the shape of
+    /// A plane root holding exactly the plane file given — the shape of
     /// something a user hand-edited into a state bitplane cannot read.
     fn plane_file_saying(&self, id: &str, text: &str) {
         let directory = self.planes().join(id);
-        fs::create_dir_all(&directory).expect("create the plane directory");
+        fs::create_dir_all(&directory).expect("create the plane root");
         fs::write(directory.join("plane.toml"), text).expect("write the plane file");
     }
 

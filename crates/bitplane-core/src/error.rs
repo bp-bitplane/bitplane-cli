@@ -240,7 +240,7 @@ pub enum EngineError {
         rollback: Vec<PerMember<()>>,
         /// Whether the unwind itself failed, leaving a directory behind.
         remnant: bool,
-        /// Whether the plane directory was the user's before `create` ran
+        /// Whether the plane root was the user's before `create` ran
         /// (`--here`), so the unwind emptied it rather than removing it.
         kept_directory: bool,
     },
@@ -320,7 +320,7 @@ pub enum EngineError {
     Io { path: PathBuf, message: String },
 }
 
-/// What `create` found at a plane directory it could not claim.
+/// What `create` found at a plane root it could not claim.
 ///
 /// Three different things, so the remedy names what is actually there rather
 /// than saying "already in use" and leaving the user to look.
@@ -331,7 +331,7 @@ pub enum EngineError {
 pub enum Occupant {
     /// A plane, complete.
     Plane,
-    /// A plane directory whose `create` never finished. Nothing in it is the
+    /// A plane root whose `create` never finished. Nothing in it is the
     /// user's, so it is safe to discard.
     LatchedRemnant,
     /// A claimed directory with no plane file — the window between `mkdir` and

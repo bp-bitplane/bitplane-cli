@@ -6,7 +6,7 @@
 //! 3. pre_worktree_remove scripts, one sequential pass  ← still nothing removed
 //! 4. git worktree remove, per member
 //! 5. unlink plane.toml        (destroy)  |  rewrite plane.toml  (rm, last)
-//! 6. rm -r the plane directory (destroy)
+//! 6. rm -r the plane root (destroy)
 //! ```
 //!
 //! **Step 2 finishes before step 3 begins.** Every reason across every member

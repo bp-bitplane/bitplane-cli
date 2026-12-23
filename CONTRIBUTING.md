@@ -27,12 +27,16 @@ to keep up to date.
 
 ## The reference is the specification, and it is executable
 
-Every command has a page under `website/docs/reference/`, and the page is
+Every command has a page under `docs/cli/reference/` in
+[bitplane-docs](https://github.com/bp-bitplane/bitplane-docs), and the page is
 written **before** the code. Each one carries a status admonition under its
 `#` heading — `:::implemented`, `:::in-progress` (whose body names what is
 missing) or `:::not-implemented`.
 
-`crates/bitplane-cli/tests/reference.rs` runs those pages. For every example —
+The examples are copied into `crates/bitplane-cli/tests/reference/pages/`; a change
+to one goes into both repos.
+
+`crates/bitplane-cli/tests/reference.rs` runs that copy. For every example —
 a fenced block starting `$ bp …` and the block or two holding what it printed —
 it stages the world the page assumes, runs the command **as the page writes
 it**, and asserts the page's own bytes against stdout, stderr and the exit
@@ -87,8 +91,10 @@ words.
 
 ## Domain vocabulary
 
-`CONTEXT.md` is the glossary and `docs/adr/` holds the decisions. Every ticket,
-page and identifier uses those words and no synonyms.
+[The CLI's glossary](https://bitplane.cloud/docs/cli/glossary) and
+[the protocol's](https://protocol.bitplane.cloud/reference/glossary) define the
+terms, and `docs/adr/` holds the decisions. Every ticket, page and identifier uses
+those words and no synonyms.
 
 ## Cutting a release
 
@@ -116,13 +122,10 @@ without a regenerate fails there rather than at the tag.
 
 `crates/bitplane-cli/tests/release.rs` covers the rest of the plumbing: that the
 targets are ADR-0001's four, that both musl targets are checked for static
-linking, that nothing can reach crates.io, and that `website/docs/install.md`
-names the files a release actually produces.
+linking, and that nothing can reach crates.io.
 
-### Two things have to be done by hand, once
+### One thing has to be done by hand, once
 
 - **`NPM_TOKEN`** must exist as a repository secret, or the npm publish step
   fails. Create a granular npm access token with read-and-write on packages and
   add it under Settings → Secrets and variables → Actions.
-- **GitHub Pages** must be switched to the *GitHub Actions* source, which
-  `actions/deploy-pages` cannot do for itself. See `website/README.md`.

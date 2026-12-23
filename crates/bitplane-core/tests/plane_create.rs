@@ -363,7 +363,7 @@ fn here_outside_the_planes_directory_is_refused_before_anything_is_claimed() {
 }
 
 #[test]
-fn here_below_a_plane_directory_is_not_directly_inside_the_planes_directory() {
+fn here_below_a_plane_root_is_not_directly_inside_the_planes_directory() {
     let host = Host::new("create-here-nested");
     let alpha = host.repository("alpha");
     let nested = host.empty_plane_dir("auth-work").join("deeper");
@@ -747,7 +747,7 @@ fn a_failure_partway_through_unwinds_every_worktree_and_removes_the_plane() {
         "every worktree this run created was taken back: {rollback:?}"
     );
 
-    assert!(host.planes_are_empty(), "the plane directory must be gone");
+    assert!(host.planes_are_empty(), "the plane root must be gone");
     assert_eq!(error.exit_code(), ExitCode::Failure);
     assert!(error.envelope().remedy.is_some());
 
@@ -809,7 +809,7 @@ fn a_worktree_registered_by_a_member_that_then_failed_is_still_taken_back() {
     // `git worktree add` can register its admin entry and *then* die. The row
     // is `Failed`, and unwinding only the `Ok` rows would orphan that entry —
     // and the branch — in a repo bitplane does not own, pointing into a plane
-    // directory about to be deleted. A `post-checkout` that exits non-zero is
+    // root about to be deleted. A `post-checkout` that exits non-zero is
     // the same shape, deterministically.
     let host = Host::new("create-abort-registered");
     let alpha = host.repository("alpha");
