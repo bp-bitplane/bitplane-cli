@@ -25,6 +25,8 @@ pub struct Run {
     /// bitplane quotes from git, which is right for a page and fatal for a line
     /// of JSON.
     pub raw_stderr: String,
+    /// The same, for stdout.
+    pub raw_stdout: String,
 }
 
 /// The scratch host an example runs against.
@@ -426,6 +428,7 @@ impl World {
             stdout: self.normalise(&text(&output.stdout)),
             stderr: self.normalise(&text(&output.stderr)),
             raw_stderr: text(&output.stderr),
+            raw_stdout: text(&output.stdout),
         }
     }
 

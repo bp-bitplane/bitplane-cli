@@ -7,6 +7,7 @@ The published reference is `docs/cli/reference/` in [bitplane-docs](https://gith
 - the status admonition
 - the synopsis
 - the rows of the flags table
+- the section headings, which `cases.rs` finds each example by
 - the exit code, `$ bp …` command and output of each example
 
 Nothing keeps the two in step automatically. When you change a file here, make the same change on the published page in a `bitplane-docs` PR, and the other way round.
