@@ -1,4 +1,4 @@
-//! The plane directory: claiming it, latching it, and taking it back.
+//! The plane root: claiming it, latching it, and taking it back.
 //!
 //! Its name **is** the plane's identity — the directory is the key, so renaming
 //! a plane is moving it — and it is claimed by **atomic `mkdir(2)`**, which
@@ -33,7 +33,7 @@ pub const BITPLANE_DIR: &str = ".bitplane";
 /// finished being created.
 pub const LATCH_NAME: &str = "incomplete";
 
-/// A plane directory this process claimed.
+/// A plane root this process claimed.
 #[derive(Debug)]
 pub struct ClaimedPlane {
     id: PlaneId,
@@ -233,7 +233,7 @@ impl ClaimedPlane {
     }
 }
 
-/// A plane directory that is already there.
+/// A plane root that is already there.
 ///
 /// The counterpart to [`ClaimedPlane`]: `create` claims a directory that must
 /// not exist, everything else opens one that must. Opening takes no lock and
@@ -322,10 +322,10 @@ impl OpenPlane {
         }
     }
 
-    /// Removes the plane directory and everything left in it.
+    /// Removes the plane root and everything left in it.
     ///
     /// Everything: anything no member names — scratch files, a notes file —
-    /// goes with it. The plane directory is the user's between `create` and
+    /// goes with it. The plane root is the user's between `create` and
     /// `destroy`, and `destroy` is the end of that.
     pub fn remove_directory(&self) -> Result<(), EngineError> {
         match fs::remove_dir_all(&self.path) {
@@ -415,7 +415,7 @@ fn remove_all(path: &Path) -> Result<(), EngineError> {
     }
 }
 
-/// What is at a plane directory that could not be claimed.
+/// What is at a plane root that could not be claimed.
 ///
 /// One `stat` of a path bitplane already knows, so the remedy can say *"exists
 /// but was never completed"* rather than the useless "already in use".

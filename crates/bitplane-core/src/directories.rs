@@ -93,7 +93,7 @@ impl Directories {
         })
     }
 
-    /// Where plane directories live.
+    /// Where plane roots live.
     pub fn planes(&self) -> &Path {
         &self.planes
     }
@@ -391,7 +391,7 @@ mod tests {
     }
 
     #[test]
-    fn a_plane_directory_is_the_planes_directory_plus_the_id() {
+    fn a_plane_root_is_the_planes_directory_plus_the_id() {
         let directories = Directories::new("/home/alfonz/planes", "/data/projects");
         let id = crate::plane_id::PlaneId::parse("bp-a3f9c2e1").unwrap();
 

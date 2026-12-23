@@ -90,7 +90,7 @@ pub struct PlannedMember {
     /// the user's own checkout for an **adopted** one or an ad-hoc member.
     pub source: PathBuf,
     pub branch: String,
-    /// Where the worktree goes, relative to the plane directory.
+    /// Where the worktree goes, relative to the plane root.
     pub path: WorktreePath,
     /// What a branch that has to be cut is cut from. `None` where the branch is
     /// already in this repo and nothing has to be cut.

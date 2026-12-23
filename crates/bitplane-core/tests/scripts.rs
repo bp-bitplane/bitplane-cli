@@ -757,7 +757,7 @@ impl Host {
 
     fn latch(&self, id: &str) {
         let latch = self.directories.planes().join(id).join(BITPLANE_DIR);
-        fs::create_dir_all(&latch).expect("the plane directory is there");
+        fs::create_dir_all(&latch).expect("the plane root is there");
         fs::write(latch.join("incomplete"), "").expect("write the latch");
     }
 

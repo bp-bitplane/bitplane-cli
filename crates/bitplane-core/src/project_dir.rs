@@ -17,7 +17,7 @@
 //! sentinel and never on the data file, because writing by atomic rename
 //! replaces the inode (ADR-0002).
 //!
-//! Unlike a plane directory, this one is **not claimed by atomic `mkdir`**. A
+//! Unlike a plane root, this one is **not claimed by atomic `mkdir`**. A
 //! failed `project add` keeps its object store so the retry can reuse it
 //! (ADR-0005), so an existing directory is a resumption rather than a
 //! collision; what makes the name unique is `project.toml`, checked under the

@@ -362,7 +362,7 @@ fn plane_list() -> Vec<Case> {
                 world.latched_remnant("bp-7c1e0d44");
 
                 let broken = world.planes().join("broken.plane");
-                fs::create_dir_all(&broken).expect("make a plane directory");
+                fs::create_dir_all(&broken).expect("make a plane root");
                 fs::write(
                     broken.join("plane.toml"),
                     "version = 1\nid = \"broken.plane\"\nstatus = \"fine\"\n",

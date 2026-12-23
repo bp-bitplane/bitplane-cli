@@ -154,7 +154,7 @@ pub struct Site {
     pub project_directory: PathBuf,
     pub source_repo: PathBuf,
     pub worktree: PathBuf,
-    pub plane_directory: PathBuf,
+    pub plane_root: PathBuf,
     pub plane_id: String,
     /// In declaration order, which is execution order.
     pub scripts: Vec<Script>,
@@ -434,7 +434,7 @@ fn environment(command: &mut Command, site: &Site, script: &ScriptName) -> Resul
         .env("BITPLANE_PROJECT_DIR", &site.project_directory)
         .env("BITPLANE_SOURCE_REPO", &site.source_repo)
         .env("BITPLANE_WORKTREE", &site.worktree)
-        .env("BITPLANE_PLANE_DIR", &site.plane_directory)
+        .env("BITPLANE_PLANE_DIR", &site.plane_root)
         .env("BITPLANE_PLANE_ID", &site.plane_id);
 
     // **Unset** rather than set to a sha when `HEAD` is detached, so a script
@@ -491,7 +491,7 @@ fn tee(mut reader: io::PipeReader, log: &mut File, sink: &dyn Fn(&[u8])) -> io::
 ///
 /// A compact timestamp because RFC 3339's colons are hostile in filenames.
 fn log_path(site: &Site, script: &ScriptName) -> Result<PathBuf, EngineError> {
-    let directory = site.plane_directory.join(BITPLANE_DIR).join(LOGS_DIR);
+    let directory = site.plane_root.join(BITPLANE_DIR).join(LOGS_DIR);
     fs::create_dir_all(&directory).map_err(|err| EngineError::io(&directory, err))?;
 
     Ok(directory.join(log_file_name(
@@ -535,7 +535,7 @@ fn site_of(
         source_repo: project_dir::source_repo_of(&project, &file),
         project_directory: project.path().to_path_buf(),
         worktree,
-        plane_directory: plane.directory.to_path_buf(),
+        plane_root: plane.directory.to_path_buf(),
         plane_id: plane.id.to_owned(),
         scripts: file.scripts,
     }))

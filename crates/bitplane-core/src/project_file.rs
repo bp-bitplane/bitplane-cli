@@ -170,7 +170,7 @@ impl ProjectFile {
 }
 
 impl ProjectSource {
-    /// Where a worktree of this source lands, relative to the plane directory
+    /// Where a worktree of this source lands, relative to the plane root
     /// root: the last two segments of the source's path, per the layout table
     /// on the docs' member syntax page.
     ///

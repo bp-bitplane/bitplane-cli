@@ -226,7 +226,7 @@ pub struct PlaneCreated {
     /// same thing through `CreateAborted`'s own `remnant`, and a plane that was
     /// built has nothing to leave behind.
     pub remnant: bool,
-    /// Whether the plane directory was the user's before `create` ran
+    /// Whether the plane root was the user's before `create` ran
     /// (`--here`), so an abort empties it rather than removing it. Left out of
     /// the wire when unset, so a `--here` plane answers exactly as any other.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -270,7 +270,7 @@ pub struct CreatedMember {
     /// Whether that branch had to be cut. The difference between joining a
     /// colleague's work and starting your own.
     pub created_branch: bool,
-    /// Where the worktree is, relative to the plane directory.
+    /// Where the worktree is, relative to the plane root.
     pub path: WorktreePath,
     /// Whether the abort path took it back again.
     pub unwound: bool,
@@ -332,7 +332,7 @@ pub struct PlaneView {
     /// disagreement is reported as [`crate::Finding::IdMismatch`].
     pub id: String,
     pub directory: PathBuf,
-    /// The plane directory's birth time, RFC 3339. Absent where the filesystem
+    /// The plane root's birth time, RFC 3339. Absent where the filesystem
     /// cannot supply one, and nothing gates on it (ADR-0008).
     pub created_at: Option<String>,
     /// In plane file order, which is the order every fan-out prints. Empty
@@ -614,7 +614,7 @@ pub struct ScriptOutcome {
     /// to add plane-level scripts later without a contract change.
     pub project: Option<ProjectName>,
     /// Where the merged output was tee'd. bitplane never cleans these up;
-    /// `destroy` removes them with the plane directory.
+    /// `destroy` removes them with the plane root.
     pub log: PathBuf,
     /// RFC 3339, in UTC.
     pub finished_at: String,
@@ -712,7 +712,7 @@ pub struct RemovedMember {
     /// The branch the worktree was on, absent where it was detached or where
     /// the source repo could not be asked.
     pub branch: Option<String>,
-    /// Where the worktree was, relative to the plane directory.
+    /// Where the worktree was, relative to the plane root.
     pub path: WorktreePath,
     /// What became of that branch.
     pub disposition: BranchDisposition,

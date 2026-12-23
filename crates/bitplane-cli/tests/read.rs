@@ -364,7 +364,7 @@ fn a_health_level_that_is_not_one_of_the_three_is_a_usage_failure() {
 
 /// The `created` line, copied out of what was printed.
 ///
-/// The plane directory's birth time is whatever the filesystem says, and it is
+/// The plane root's birth time is whatever the filesystem says, and it is
 /// absent where the filesystem cannot say — so the fixture takes the line as
 /// given and the surrounding assertion pins everything else exactly.
 fn created_line(printed: &str) -> String {

@@ -7,7 +7,7 @@
 //! nothing here reaches for [`crate::lock`] or [`crate::fsio`].
 //!
 //! A read costs one `readdir` of the planes directory and one small file per
-//! plane. It deliberately does **not** scan a plane directory for worktrees:
+//! plane. It deliberately does **not** scan a plane root for worktrees:
 //! that scan is affordable in `bp repair`, which is an explicit request, and is
 //! what would make membership derived rather than recorded (ADR-0008).
 //!
@@ -64,7 +64,7 @@ pub fn plane_list(
 
     // Only the parent is resolved: the entry keeps the name it has *here*,
     // because that name is the plane's identity, and reporting a symlinked
-    // plane directory under its target's name would invent an id mismatch.
+    // plane root under its target's name would invent an id mismatch.
     //
     // `readdir` order is whatever the filesystem feels like; a listing a person
     // reads twice has to come back the same way round.
@@ -202,7 +202,7 @@ fn named(directories: &Directories, id: &str) -> Result<PathBuf, EngineError> {
     }
 }
 
-/// One plane directory, read. A plane file that will not parse becomes a row in
+/// One plane root, read. A plane file that will not parse becomes a row in
 /// an error state rather than stopping the scan.
 fn view(directory: &Path, health: HealthCheck, context: &ReadContext<'_>) -> PlaneView {
     match PlaneFile::read(&directory.join(PLANE_FILE_NAME)) {
@@ -346,7 +346,7 @@ fn interrogate(member: &MemberRef, at: &Path, context: &ReadContext<'_>) -> Memb
 
 /// Whether git records this worktree at a path that is no longer there.
 ///
-/// The **plane directory** is what gets canonicalised, not the worktree path:
+/// The **plane root** is what gets canonicalised, not the worktree path:
 /// git canonicalises at `worktree add` time, so `/tmp/…` comes back as
 /// `/private/tmp/…` on macOS, and the worktree this asks about is by definition
 /// one that may be gone — canonicalising a path that no longer exists returns
@@ -375,7 +375,7 @@ fn source_of(member: &MemberRef, directories: &Directories) -> PathBuf {
     plan::source_of(member, directories).at
 }
 
-/// When the plane directory was made, where the filesystem can say.
+/// When the plane root was made, where the filesystem can say.
 ///
 /// The **directory's** birth time, which is the `mkdir` that claimed it: it
 /// survives every rewrite, every worktree add, and a same-filesystem `mv`.

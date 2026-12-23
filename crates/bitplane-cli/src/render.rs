@@ -252,7 +252,7 @@ fn listing(list: &PlaneList) -> String {
         })
         .collect();
 
-    // Zipped as rows rather than as rendered lines: a plane directory whose
+    // Zipped as rows rather than as rendered lines: a plane root whose
     // name contains a newline would otherwise slide every following plane one
     // header out of step and drop the last one entirely.
     aligned(&headers, "")
@@ -777,7 +777,7 @@ mod tests {
     }
 
     #[test]
-    fn a_plane_directory_whose_name_holds_a_newline_does_not_shift_the_listing() {
+    fn a_plane_root_whose_name_holds_a_newline_does_not_shift_the_listing() {
         let mut odd = healthy();
         odd.id = "aa\nbb".to_owned();
 

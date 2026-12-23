@@ -14,11 +14,11 @@
 //! no host and no timestamp — every other candidate was either already stored by
 //! git or the filesystem, or would have made a read write.
 //!
-//! The key is the worktree's path relative to the plane directory root; the
+//! The key is the worktree's path relative to the plane root; the
 //! value names the source. Keys are rejected if absolute, containing `..`,
 //! starting with `./`, or beginning with `.bitplane`, because a `..` in a
 //! hand-edited file turns a later per-member removal into a write *outside* the
-//! plane directory.
+//! plane root.
 //!
 //! Hand-editing is tolerated but not documented, which is why this reads and
 //! writes through `toml_edit` rather than serde round-tripping: a user's
@@ -37,7 +37,7 @@ use crate::toml_text::quoted;
 /// The schema version every plane file carries, from the first commit.
 pub const CURRENT_VERSION: i64 = 1;
 
-/// The name of the file, at the root of the plane directory.
+/// The name of the file, in the plane root.
 pub const PLANE_FILE_NAME: &str = "plane.toml";
 
 /// The three keys, and nothing else.
