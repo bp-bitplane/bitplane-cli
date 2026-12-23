@@ -8,7 +8,7 @@
 //!
 //! The force flag [`take_back`] passes is scoped to exactly this path and must
 //! not be "consistency-fixed" onto `destroy`, where it would step straight over
-//! the uncommitted-work veto (ADR-0004). It is licensed here because every
+//! the uncommitted-work veto. It is licensed here because every
 //! worktree it removes is one this same run created seconds earlier, from a
 //! branch that either did not exist or was left untouched.
 

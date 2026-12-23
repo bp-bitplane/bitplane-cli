@@ -3,7 +3,7 @@
 //! Its name **is** the plane's identity — the directory is the key, so renaming
 //! a plane is moving it — and it is claimed by **atomic `mkdir(2)`**, which
 //! fails `EEXIST`. Never probe first: an `exists()`-then-create is a TOCTOU that
-//! two concurrent `bp create`s both pass (ADR-0002).
+//! two concurrent `bp create`s both pass.
 //!
 //! `bp create --here` is the one exception: the directory is already there, the
 //! user's, and empty, so the claim is an atomic `mkdir` of `.bitplane/` inside
@@ -153,7 +153,7 @@ impl ClaimedPlane {
     ///
     /// On the **sentinel**, never on `plane.toml`: writing by atomic rename
     /// replaces the inode, so a lock on the data file would guard a file that
-    /// no longer exists (ADR-0002).
+    /// no longer exists.
     pub fn lock(&self, on_contended: impl FnOnce(&Path)) -> Result<Lock, EngineError> {
         lock_plane(&self.path, on_contended)
     }
@@ -162,7 +162,7 @@ impl ClaimedPlane {
     ///
     /// It holds the timestamp of the claim and nothing else, and it is
     /// diagnostic only: nothing parses it for control flow, so a corrupt or
-    /// empty file still means "incomplete" (ADR-0004).
+    /// empty file still means "incomplete".
     pub fn latch(&self) -> Result<(), EngineError> {
         self.make_bitplane_dir()?;
         write_atomically(&self.latch_path(), &format!("{}\n", Rfc3339::now()))
@@ -311,7 +311,7 @@ impl OpenPlane {
 
     /// Unlinks `plane.toml` — the **last** thing removed, so the window in
     /// which a plane is visible strictly contains the window in which it
-    /// exists (ADR-0004).
+    /// exists.
     pub fn remove_plane_file(&self) -> Result<(), EngineError> {
         let path = self.plane_file_path();
 

@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
-/// Every code `bp` can exit with — wkt's set, plus `Busy` (ADR-0003), plus the
+/// Every code `bp` can exit with — wkt's set, plus `Busy`, plus the
 /// one the shell gives you.
 ///
 /// `Busy` is bitplane's addition, for a lock timeout: it is neither a usage
@@ -11,7 +11,7 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 ///
 /// `Interrupted` is `128 + SIGINT`, the shell's convention rather than
 /// bitplane's. It never appears in an error envelope: an interrupted run prints
-/// the rows it has on stdout (ADR-0004), so there is no failure to report.
+/// the rows it has on stdout, so there is no failure to report.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[repr(u8)]
 pub enum ExitCode {

@@ -1,6 +1,6 @@
 //! The git prerequisite, end to end against a real `git` on `PATH`.
 //!
-//! ADR-0001 sets the floor at 2.36 (`git worktree list --porcelain -z`) and says
+//! The floor is 2.36 (`git worktree list --porcelain -z`), and
 //! the version is checked once on first invocation, with no runtime capability
 //! detection. These tests drive the real `SystemGit` probe against stub
 //! executables, so the parsing, the floor and the memoisation are all exercised

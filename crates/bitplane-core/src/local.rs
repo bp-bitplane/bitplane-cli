@@ -30,7 +30,7 @@ type ScriptSink = Box<dyn Fn(&[u8]) + Send + Sync>;
 /// bitplane on the local host.
 ///
 /// Holds the git version check, which is why it is constructed once per process
-/// and shared: the check runs on first use and never again (ADR-0001).
+/// and shared: the check runs on first use and never again.
 pub struct LocalEngine {
     directories: Directories,
     prerequisite: GitPrerequisite<SystemGit>,
@@ -99,7 +99,7 @@ impl LocalEngine {
     }
 
     /// Where `create` reports each member's steps and every lock wait as it
-    /// goes (ADR-0010). Without one, nothing is reported.
+    /// goes. Without one, nothing is reported.
     pub fn reporting_progress(
         mut self,
         report: impl Fn(&ProgressEvent) + Send + Sync + 'static,

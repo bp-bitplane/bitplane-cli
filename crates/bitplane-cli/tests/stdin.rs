@@ -1,4 +1,4 @@
-//! `bp --stdin`: a request as JSON in place of a command line (ADR-0010).
+//! `bp --stdin`: a request as JSON in place of a command line.
 //!
 //! Each case runs the request and its argv equivalent against the same host
 //! and asserts the two said the same thing, exit code included.

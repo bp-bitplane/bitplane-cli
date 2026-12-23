@@ -1,13 +1,12 @@
 //! What crosses a transport.
 //!
 //! The traits are the ergonomic face; this pair plus [`dispatch`] is what a
-//! remote surface speaks (ADR-0003). `dispatch` is a `match`, so an action put
+//! remote surface speaks. `dispatch` is a `match`, so an action put
 //! on the wire and forgotten in the dispatch fails to compile.
 //!
 //! One request is one user intent — coarse granularity, so a remote transport
 //! is not a latency disaster — and a response is a single value. Progress is
-//! not part of the response: [`ProgressEvent`]s go to a separate channel
-//! (ADR-0010).
+//! not part of the response: [`ProgressEvent`]s go to a separate channel.
 
 use std::path::{Path, PathBuf};
 
@@ -25,7 +24,7 @@ use crate::refusal::Reason;
 use crate::scripts::ScriptName;
 
 /// The wire's version: bumped when a request, response, envelope or progress
-/// event changes in a way an existing client would misread (ADR-0010).
+/// event changes in a way an existing client would misread.
 pub const CONTRACT_VERSION: u32 = 1;
 
 /// What `bp --version --json` prints, so a client can check the contract
@@ -108,7 +107,7 @@ impl Response {
     /// command exits `3`.
     ///
     /// Drift is a state bitplane **reports**, not an error: the result is on
-    /// stdout either way, and only the exit code says to look at it (ADR-0003).
+    /// stdout either way, and only the exit code says to look at it.
     pub fn has_findings(&self) -> bool {
         match self {
             // Neither a teardown nor a build reports drift: both say what they
@@ -138,7 +137,7 @@ impl Response {
 /// Members arrive as the strings the user wrote, because telling
 /// `~/projects/weird:name` from `~/projects/bitplane:feat-x` needs the
 /// filesystem, and the engine is the side that has one — the same reason
-/// ADR-0003 puts plane discovery there.
+/// plane discovery is there.
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PlaneCreateRequest {
@@ -160,7 +159,7 @@ pub struct PlaneCreateRequest {
     ///
     /// A field on the request rather than a behaviour inside [`BranchIntent`],
     /// so the intent stays a pure statement of intent and `Resolve` with
-    /// `fetch: false` can be refused at request validation (ADR-0007).
+    /// `fetch: false` can be refused at request validation.
     pub fetch: bool,
     /// Whether to run each member's `post_worktree_create` scripts once the
     /// plane is complete.
@@ -194,7 +193,7 @@ pub struct PlaneAddRequest {
 /// Whether the branch asked for must exist, must not, or either.
 ///
 /// An intent flag rather than a lookup round trip: the ambiguity costs one
-/// field instead of a "does this branch exist?" call (ADR-0003).
+/// field instead of a "does this branch exist?" call.
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -219,7 +218,7 @@ pub struct PlaneCreated {
     pub members: Vec<PerMember<CreatedMember>>,
     /// Whether Ctrl-C stopped the run. The rows are then what was unwound and
     /// what was never attempted, and they are the repair instruction rather
-    /// than a courtesy (ADR-0004).
+    /// than a courtesy.
     pub interrupted: bool,
     /// Whether the abort path could not take the whole plane back. Only an
     /// interrupted run can answer `Ok` with this set — a failed one says the
@@ -281,7 +280,7 @@ pub struct CreatedMember {
 /// The path arm exists because a client cannot walk a *remote* filesystem up to
 /// `plane.toml`: without it every in-plane command would be resolve-then-act,
 /// two round trips, which is the precise failure mode coarse granularity exists
-/// to prevent (ADR-0003). The walk therefore runs in the engine.
+/// to prevent. The walk therefore runs in the engine.
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "plane", rename_all = "snake_case")]
@@ -289,7 +288,7 @@ pub enum PlaneRef {
     /// Named outright, with `-p`.
     Id { id: String },
     /// The innermost plane containing this path. **Resolves to a plane, never
-    /// to a member** (ADR-0008).
+    /// to a member**.
     ContainingPath { path: PathBuf },
 }
 
@@ -333,7 +332,7 @@ pub struct PlaneView {
     pub id: String,
     pub directory: PathBuf,
     /// The plane root's birth time, RFC 3339. Absent where the filesystem
-    /// cannot supply one, and nothing gates on it (ADR-0008).
+    /// cannot supply one, and nothing gates on it.
     pub created_at: Option<String>,
     /// In plane file order, which is the order every fan-out prints. Empty
     /// where the plane file could not be read.
@@ -353,7 +352,7 @@ pub struct MemberView {
 }
 
 /// git's own answer about every member of one plane, rendered and stored
-/// nowhere — which is what makes it unable to go stale (ADR-0006).
+/// nowhere — which is what makes it unable to go stale.
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PlaneStatus {
@@ -394,7 +393,7 @@ pub enum MemberWork {
         untracked: usize,
         /// Commits on this branch contained in no `refs/remotes/origin/*`.
         /// Never `git branch -d`'s upstream comparison, which reports a branch
-        /// already safe on the forge as unmerged (ADR-0006). No fetch is
+        /// already safe on the forge as unmerged. No fetch is
         /// performed, so a stale tracking ref can only make this too large.
         #[cfg_attr(feature = "typescript", specta(type = u32))]
         ahead: usize,
@@ -411,7 +410,7 @@ pub enum MemberWork {
 ///
 /// One request per intent, not one per command line: a default name colliding
 /// and being re-run with `--name <suggestion>` is **two** requests, because the
-/// caller supplied new information in between (ADR-0003).
+/// caller supplied new information in between.
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectAddRequest {
@@ -443,7 +442,7 @@ pub struct ProjectAdded {
     pub directory: PathBuf,
     /// The base a new plane branch would be cut from. `None` where the forge
     /// named no default — not an error by itself, and only refused at the
-    /// moment a new branch has to be cut (ADR-0005).
+    /// moment a new branch has to be cut.
     pub default_branch: Option<String>,
 }
 
@@ -460,7 +459,7 @@ pub struct ProjectListing {
 pub struct ProjectSummary {
     pub source: ProjectSource,
     /// Whether the source repo is on this host. One `stat`, never a stored
-    /// field (ADR-0007).
+    /// field.
     pub source_repo_present: bool,
 }
 
@@ -488,7 +487,7 @@ impl ProjectListing {
     ///
     /// A listing tolerates a file it cannot read — the row is the result and
     /// the scan carries on — so this is what turns it into drift rather than a
-    /// failure (ADR-0003).
+    /// failure.
     pub fn has_unreadable(&self) -> bool {
         self.projects.iter().any(PerProject::is_failure)
     }
@@ -553,7 +552,7 @@ pub struct PlaneDestroyRequest {
     /// **A `project.toml` can never make a plane undestroyable**, because this
     /// is on the request: a blocking pre-script is switched off here and the
     /// teardown proceeds. That is the whole answer, and it needed no new
-    /// mechanism (ADR-0007).
+    /// mechanism.
     pub run_scripts: bool,
 }
 
@@ -568,8 +567,8 @@ pub struct PlaneRemoveRequest {
     pub waive: Vec<Reason>,
     /// Whether to run the named members' `pre_worktree_remove` scripts.
     ///
-    /// ADR-0006 made `plane_remove` *identical* to `destroy`, so its absence
-    /// here was an oversight rather than a decision (ADR-0007).
+    /// The same as on `destroy`: removing a member is destroying a one-member
+    /// plane.
     pub run_scripts: bool,
 }
 
@@ -577,7 +576,7 @@ pub struct PlaneRemoveRequest {
 ///
 /// On [`Engine`] and not [`Reader`]: it runs arbitrary user commands and writes
 /// logs, and *"a read never writes"* is supposed to be checkable by reading the
-/// trait (ADR-0003).
+/// trait.
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PlaneScriptsRequest {
@@ -604,7 +603,7 @@ pub struct ScriptsRun {
 ///
 /// `finished_at` is **not optional**, so a script killed mid-run leaves no
 /// record at all: "started but never finished" is unrepresentable, and Ctrl-C
-/// is the escape (ADR-0004).
+/// is the escape.
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ScriptOutcome {
@@ -725,7 +724,7 @@ pub struct RemovedMember {
 ///
 /// Three answers rather than a boolean, because *bitplane deleted your branch*
 /// and *bitplane left your branch alone because it owns nothing in that repo*
-/// are different pieces of news and a user reading a row needs both (ADR-0006).
+/// are different pieces of news and a user reading a row needs both.
 ///
 /// Deliberately **not** `#[non_exhaustive]`, for the same reason [`MemberWork`]
 /// is not: every surface renders it, so a state added here and forgotten at a
@@ -748,8 +747,7 @@ pub enum BranchDisposition {
     None,
 }
 
-/// What `create` reports while it works, on the fd `--progress-fd` names
-/// (ADR-0010).
+/// What `create` reports while it works, on the fd `--progress-fd` names.
 ///
 /// A member event is a partial row of the result arriving early, keyed the way
 /// the row is. There is no terminal event: EOF and the exit status end the

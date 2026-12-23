@@ -3,16 +3,18 @@
 //! **Lock a sentinel, never the data file.** Atomic rename *replaces the
 //! inode*, so a process holding a lock on `plane.toml` holds it on an inode the
 //! writer has already swapped out: a second writer wakes holding a lock on a
-//! file that no longer exists and clobbers the first (ADR-0002).
+//! file that no longer exists and clobbers the first.
 //!
 //! `flock(2)` rather than an `O_EXCL` pid file, because the kernel releases it
 //! when the fd closes — **including on `SIGKILL`**. There is no stale lock to
 //! probe for, no pid reuse to handle and no `--force-unlock`.
 //!
-//! ADR-0002 budgeted a crate for this (`fs4` or `fd-lock`). None is needed:
-//! `File::try_lock` and `File::unlock` are `std` as of Rust 1.89, well under the
-//! pinned toolchain, so the dependency is declined and the decision is otherwise
-//! unchanged.
+//! No crate is needed for this: `File::try_lock` and `File::unlock` are `std`
+//! as of Rust 1.89.
+//!
+//! **Lock order.** Nothing holds a plane's and a project's lock at once. Code
+//! that ever needs both takes the plane's first, and a thread never holds two
+//! projects' locks. Either rule broken can deadlock two `bp`s.
 //!
 //! Acquisition tries non-blocking first, so the common case is silent, then
 //! blocks up to [`DEFAULT_TIMEOUT`] — a cold fetch of a large repo genuinely

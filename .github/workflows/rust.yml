@@ -1,5 +1,5 @@
 # Builds and tests the workspace on every pull request, and holds the musl
-# builds to ADR-0001's linking rule.
+# builds to the linking rule: no shared library at runtime.
 #
 # Testing is two jobs, because the two failures mean different things. `test`
 # going red is the code; `reference` going red is the code and the
@@ -105,7 +105,7 @@ jobs:
 
   # `release.yml` already builds all four targets on every pull request, which
   # is what catches a target that stopped compiling. It does not catch the other
-  # half of ADR-0001's linking rule: a musl build that quietly grew an
+  # half of the linking rule: a musl build that quietly grew an
   # interpreter and a `NEEDED` entry compiles perfectly well and ships a binary
   # that dies on a host without the library.
   #
@@ -176,12 +176,12 @@ jobs:
           esac
 
           if readelf --dynamic "$binary" | grep -F 'NEEDED'; then
-            echo "::error::$binary loads a shared library at runtime, which ADR-0001 forbids"
+            echo "::error::$binary loads a shared library at runtime, but musl builds must be static"
             exit 1
           fi
 
           if readelf --program-headers "$binary" | grep -F 'INTERP'; then
-            echo "::error::$binary asks for a dynamic loader, which ADR-0001 forbids"
+            echo "::error::$binary asks for a dynamic loader, but musl builds must be static"
             exit 1
           fi
 

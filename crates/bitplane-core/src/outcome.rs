@@ -1,7 +1,7 @@
 //! What a fan-out answers with.
 //!
 //! **Never a scalar count.** Every long operation returns a vector of keyed
-//! per-member outcomes (ADR-0003), because those rows are the repair
+//! per-member outcomes, because those rows are the repair
 //! instruction when some of them did not work — and because a progress stream
 //! is later that same vector arriving early, so the shape is the streaming
 //! hedge as well as the result.
@@ -9,7 +9,7 @@
 //! Keyed by [`MemberRef`] rather than by worktree path: the path is the field
 //! `bp repair` rewrites when a worktree moves, so keying on it would label the
 //! same member differently before and after a move, destroying the cross-run
-//! correlation the keyed vector exists to provide (ADR-0008).
+//! correlation the keyed vector exists to provide.
 
 use serde::{Deserialize, Serialize};
 
@@ -30,7 +30,7 @@ pub struct PerMember<T> {
 /// One project's row.
 ///
 /// The same shape as [`PerMember`] under a different key, because the two key
-/// different things and ADR-0003 says so: [`MemberRef`] keys every plane
+/// different things: [`MemberRef`] keys every plane
 /// fan-out, and [`ProjectName`] keys the `project_*` actions. Spelled twice
 /// rather than made generic, because the key's *name* is part of the wire
 /// format — a reader of a row should not have to know which fan-out it came

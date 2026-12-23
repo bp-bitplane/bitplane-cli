@@ -1,19 +1,19 @@
 //! `plane_list`, `plane_show` and `plane_status`: the reads.
 //!
 //! **None of them takes a lock, writes a file, or repairs anything**, which is
-//! what makes them safe to run from a script, from a shell prompt, or in a loop
-//! (ADR-0002). That property is checkable by reading [`crate::Reader`] rather
+//! what makes them safe to run from a script, from a shell prompt, or in a loop.
+//! That property is checkable by reading [`crate::Reader`] rather
 //! than by auditing these bodies — but the bodies are where it is kept true, so
 //! nothing here reaches for [`crate::lock`] or [`crate::fsio`].
 //!
 //! A read costs one `readdir` of the planes directory and one small file per
 //! plane. It deliberately does **not** scan a plane root for worktrees:
 //! that scan is affordable in `bp repair`, which is an explicit request, and is
-//! what would make membership derived rather than recorded (ADR-0008).
+//! what would make membership derived rather than recorded.
 //!
 //! Plane resolution lives here rather than in the CLI so it stays executable
 //! against a remote host: a client cannot walk a remote filesystem up to
-//! `plane.toml` (ADR-0003).
+//! `plane.toml`.
 
 use std::fs;
 use std::path::{Component, Path, PathBuf};
@@ -139,7 +139,7 @@ pub fn plane_status(
 ///
 /// There is **no planes-directory constraint**: a plane found outside the
 /// configured planes directory still resolves, because refusing it would make
-/// `bp repair` impossible to aim at a plane from inside it (ADR-0008).
+/// `bp repair` impossible to aim at a plane from inside it.
 ///
 ///
 /// Nothing here reads `BITPLANE_PLANE_DIR` or `BITPLANE_PLANE_ID`. Those are
@@ -380,7 +380,7 @@ fn source_of(member: &MemberRef, directories: &Directories) -> PathBuf {
 /// The **directory's** birth time, which is the `mkdir` that claimed it: it
 /// survives every rewrite, every worktree add, and a same-filesystem `mv`.
 /// `plane.toml`'s own birth time is disqualified — writing by atomic rename
-/// swaps the inode, so it is the time of the *last* write (ADR-0008).
+/// swaps the inode, so it is the time of the *last* write.
 fn created_at(directory: &Path) -> Option<String> {
     let born = fs::metadata(directory).ok()?.created().ok()?;
 
@@ -391,7 +391,7 @@ fn created_at(directory: &Path) -> Option<String> {
 ///
 /// The latch file's own timestamp, taken from the filesystem rather than parsed
 /// out of the file: nothing may parse the latch for control flow, so a corrupt
-/// or empty one still means "incomplete" (ADR-0004).
+/// or empty one still means "incomplete".
 fn latched_at(directory: &Path) -> Option<SystemTime> {
     let latch = directory.join(BITPLANE_DIR).join(LATCH_NAME);
     let metadata = fs::metadata(&latch).ok()?;

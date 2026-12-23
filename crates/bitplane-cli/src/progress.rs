@@ -1,4 +1,4 @@
-//! The progress fd: a third channel beside stdout and stderr (ADR-0010).
+//! The progress fd: a third channel beside stdout and stderr.
 
 use std::fs::File;
 use std::io::Write;

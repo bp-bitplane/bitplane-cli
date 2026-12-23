@@ -223,7 +223,7 @@ fn rm_deletes_an_owned_projects_branch_and_keeps_an_ad_hoc_members() {
 #[test]
 fn no_branch_is_deleted_in_a_repo_bitplane_does_not_own() {
     // The sharpest asymmetry in the design: bitplane owns the refs in a repo it
-    // built and owns nothing in a repo it merely pointed at (ADR-0006).
+    // built and owns nothing in a repo it merely pointed at.
     let host = Host::new("destroy-keeps-branches");
     let alpha = host.repository("alpha");
     let plane = host.plane(&[&alpha], "feat-login");
@@ -369,7 +369,7 @@ fn a_waived_reason_is_echoed_per_member_so_a_forced_destruction_is_in_the_transc
 
 #[test]
 fn an_unpushed_branch_refuses_and_a_pushed_one_does_not_even_with_the_wrong_upstream() {
-    // Row two of ADR-0006's table, which is the whole reason the predicate is
+    // This case is the whole reason the predicate is
     // containment and not `git branch -d`: a plane branch is cut from
     // `origin/main` and keeps it as its upstream, so `-d` compares against the
     // wrong ref and refuses a branch whose commits are already on the forge.
@@ -407,7 +407,7 @@ fn an_unpushed_branch_refuses_and_a_pushed_one_does_not_even_with_the_wrong_upst
 fn destroy_performs_no_implicit_fetch() {
     // A stale remote-tracking ref can only make the check more conservative —
     // a false refusal the user waives — never more permissive, which is what
-    // lets `destroy` skip the fetch entirely (ADR-0006).
+    // lets `destroy` skip the fetch entirely.
     let host = Host::new("destroy-no-fetch");
     let alpha = host.repository("alpha");
     let plane = host.plane(&[&alpha], "feat-login");
@@ -781,7 +781,7 @@ fn rm_carries_the_same_rules_as_destroy() {
 fn rm_tolerates_a_member_whose_worktree_is_already_gone_and_drops_its_entry() {
     // The repair for a half-unwound `bp add` is `bp rm`, so the naive
     // implementation — `git worktree remove` on a path that is not there —
-    // would fail on exactly the case it exists to fix (ADR-0004).
+    // would fail on exactly the case it exists to fix.
     let host = Host::new("rm-already-gone");
     let alpha = host.repository("alpha");
     let beta = host.repository("beta");

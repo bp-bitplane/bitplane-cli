@@ -7,16 +7,16 @@
 //! install page repeats it too, but lives in bitplane-docs, out of reach here.
 //!
 //! So each is asserted against the config rather than against a list kept here.
-//! The one thing stated in this file is **ADR-0001's four targets**, because
-//! that is a decision and not a derivation: adding a fifth means amending the
-//! ADR, and this test is where that costs a line.
+//! The one thing stated in this file is the **four supported targets**, because
+//! that is a decision and not a derivation: adding a fifth is a deliberate
+//! change, and this test is where that costs a line.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use toml_edit::{DocumentMut, Item};
 
-/// ADR-0001's target table, verbatim. Every other list of targets in the repo
+/// The supported targets. Every other list of targets in the repo
 /// is checked against the config, and the config is checked against this.
 const TARGETS: [&str; 4] = [
     "aarch64-apple-darwin",
@@ -25,7 +25,7 @@ const TARGETS: [&str; 4] = [
     "aarch64-unknown-linux-musl",
 ];
 
-/// The two targets ADR-0001 requires to carry no runtime shared library.
+/// The two targets that must carry no runtime shared library.
 const STATIC_TARGETS: [&str; 2] = ["x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"];
 
 #[test]
@@ -37,8 +37,8 @@ fn dist_builds_exactly_the_targets_the_adr_named() {
 
     assert_eq!(
         targets, expected,
-        "dist-workspace.toml builds a different set of targets than ADR-0001's table.\n\
-         Changing the set is an ADR amendment, not a config edit."
+        "dist-workspace.toml builds a different set of targets than the supported ones.\n\
+         Changing the set is a decision, not a config edit."
     );
 }
 
@@ -66,7 +66,7 @@ fn the_channels_are_the_ones_the_project_committed_to() {
     );
 }
 
-/// ADR-0001 accepted that the `bitplane` name stays first-come on crates.io.
+/// bitplane is not published, so its name stays first-come on crates.io.
 /// Intent is not a mechanism; `publish = false` is.
 #[test]
 fn nothing_can_be_published_to_crates_io() {
@@ -76,7 +76,7 @@ fn nothing_can_be_published_to_crates_io() {
         assert_eq!(
             manifest["package"]["publish"].as_bool(),
             Some(false),
-            "{crate_name} may be published to crates.io, which ADR-0001 says it may not"
+            "{crate_name} may be published to crates.io, but bitplane is not published there"
         );
     }
 }

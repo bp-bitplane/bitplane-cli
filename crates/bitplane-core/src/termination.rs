@@ -5,7 +5,7 @@ use crate::exit::ExitCode;
 
 /// What one invocation amounts to, and therefore what the process exits with.
 ///
-/// Drift is a state bitplane reports rather than an error (ADR-0003), so it is a
+/// Drift is a state bitplane reports rather than an error, so it is a
 /// third arm here and not an [`ErrorEnvelope`]: the results still go to stdout,
 /// and only the exit code says the plane has drifted.
 #[derive(Debug, Clone, PartialEq, Eq)]

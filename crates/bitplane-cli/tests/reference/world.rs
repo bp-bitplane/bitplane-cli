@@ -118,7 +118,7 @@ impl World {
     /// [`World::forge`] aliases a scratch path to a documented URL and
     /// translates the two on the way past, which is enough while a URL is only
     /// text. It stopped being enough when a project's default name became the
-    /// URL's own path (ADR-0009): bitplane would name the project after the
+    /// URL's own path: bitplane would name the project after the
     /// scratch directory. So this fixture teaches **git** the alias instead —
     /// `url.<scratch>.insteadOf <documented>` in the fixture's own
     /// `~/.gitconfig` — and hands bitplane the documented URL untouched.

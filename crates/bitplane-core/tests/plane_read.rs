@@ -317,7 +317,7 @@ fn the_creation_time_is_the_plane_roots_own_birth_time_or_nothing() {
     let plane = &host.list(HealthCheck::None).planes[0];
 
     // `plane.toml` is disqualified: writing it by atomic rename swaps the
-    // inode, so its birth time is the time of the *last* write (ADR-0008).
+    // inode, so its birth time is the time of the *last* write.
     match fs::metadata(&created.directory).and_then(|metadata| metadata.created()) {
         Ok(born) => assert_eq!(
             plane.created_at.as_deref(),

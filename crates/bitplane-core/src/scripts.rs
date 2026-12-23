@@ -1,4 +1,4 @@
-//! What a project declares, and running it (ADR-0007).
+//! What a project declares, and running it.
 //!
 //! A **script** is a named user-declared command. It may be bound to zero or
 //! more lifecycle points and is always runnable on demand, which is why the
@@ -26,7 +26,7 @@
 //! is standing on.
 //!
 //! Everything here is **sequential**: across members in plane file order, and
-//! within a member in declaration order. ADR-0003's parallel git fan-out does
+//! within a member in declaration order. The parallel git fan-out does
 //! not extend to arbitrary user commands — two `pnpm i` racing on one shared
 //! store is the obvious first bug — and sequential is also what makes the live
 //! output legible, since exactly one script writes at a time.
@@ -55,7 +55,7 @@ use crate::wire::{ProgressEvent, ProgressSink, ScriptOutcome, ScriptResult, Step
 /// Where a plane keeps its script logs, under its reserved directory.
 pub const LOGS_DIR: &str = "logs";
 
-/// The shell a `shell = "…"` script is handed to. POSIX only, per ADR-0001.
+/// The shell a `shell = "…"` script is handed to. POSIX only.
 const SHELL: &str = "/bin/sh";
 
 /// A script's name: the same character set as a plane id, so a user-chosen name
@@ -127,7 +127,7 @@ pub struct ScriptContext<'a> {
     /// [`crate::LocalEngine`]'s lock announcement is one: the engine does not
     /// own a terminal, and a surface that wants the bytes says so.
     pub output: &'a (dyn Fn(&[u8]) + Sync),
-    /// Where each script's start and end are reported (ADR-0010).
+    /// Where each script's start and end are reported.
     pub progress: ProgressSink<'a>,
 }
 
@@ -302,7 +302,7 @@ fn run_each(
     for script in scripts {
         // A script killed mid-run leaves no record at all: `finished_at` is not
         // optional, so "started but never finished" is unrepresentable and
-        // Ctrl-C is the escape (ADR-0004).
+        // Ctrl-C is the escape.
         if context.interrupt.is_raised() {
             return Ok(true);
         }

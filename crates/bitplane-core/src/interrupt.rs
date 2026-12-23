@@ -2,7 +2,7 @@
 //!
 //! bitplane cannot protect its children: SIGINT reaches the whole process
 //! group, so an in-flight `git worktree add` gets it too. All bitplane controls
-//! is what it records and prints (ADR-0004) — so the first interrupt stops the
+//! is what it records and prints — so the first interrupt stops the
 //! fan-out *scheduling* new members, lets the children already running land,
 //! unwinds, and prints the partial vector. A second exits immediately.
 //!

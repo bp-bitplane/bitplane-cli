@@ -1,6 +1,6 @@
 //! A worktree's live branch, read without starting git.
 //!
-//! `bp list` runs constantly and must not spawn a git per member (ADR-0003), so
+//! `bp list` runs constantly and must not spawn a git per member, so
 //! the branch comes from the one place that answers with a single small read: a
 //! linked worktree's `.git` **file** points at
 //! `<source-repo>/worktrees/<name>/`, and the `HEAD` in there is one line.

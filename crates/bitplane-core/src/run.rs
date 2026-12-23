@@ -1,4 +1,4 @@
-//! `plane_scripts`: running a project's declared scripts by name (ADR-0007).
+//! `plane_scripts`: running a project's declared scripts by name.
 //!
 //! ```text
 //! 1. resolve the plane, decline a latched one

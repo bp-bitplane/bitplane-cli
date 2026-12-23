@@ -1,8 +1,8 @@
 //! What a read found wrong, and how hard it looked.
 //!
-//! There is no reconcile action and nothing stores staleness: ADR-0002 forbids
-//! a read writing, so health is **recomputed on every read** and rides on
-//! `plane_list` and `plane_show` as a field (ADR-0003).
+//! There is no reconcile action and nothing stores staleness: a read
+//! never writes, so health is **recomputed on every read** and rides on
+//! `plane_list` and `plane_show` as a field.
 //!
 //! [`HealthCheck`] is what keeps that affordable. `bp list` runs constantly and
 //! must not spawn a git per member, so the default tier is filesystem-only and
@@ -15,8 +15,8 @@
 //!
 //! **Drift is never the user's work.** Uncommitted changes, untracked files, a
 //! branch switched, a rebase in progress — none of that is here, because
-//! bitplane owns a worktree's existence and location and nothing else
-//! (ADR-0006). Every finding below is about something bitplane owns, or about a
+//! bitplane owns a worktree's existence and location and nothing else.
+//! Every finding below is about something bitplane owns, or about a
 //! file bitplane needs and could not read.
 
 use std::fmt;
@@ -70,7 +70,7 @@ pub enum Finding {
     /// The **incomplete latch** is still set: this plane was claimed and never
     /// finished being built. It says something no other signal can — that the
     /// plane *never worked*, as opposed to having worked and since lost a
-    /// worktree — which is what makes it safe to discard (ADR-0004).
+    /// worktree — which is what makes it safe to discard.
     CreateNeverCompleted {
         /// The plane, because the remedy names it.
         plane: String,
@@ -86,7 +86,7 @@ pub enum Finding {
     ///
     /// The directory name **is** the plane's identity, so the stored id is a
     /// self-check and a disagreement is a positive signal — the plane was moved
-    /// outside bitplane — rather than a problem to paper over (ADR-0008).
+    /// outside bitplane — rather than a problem to paper over.
     IdMismatch {
         recorded: PlaneId,
         directory: String,
