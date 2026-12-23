@@ -1,4 +1,4 @@
-//! `plane_create`: the abort-and-remove lifecycle (ADR-0004).
+//! `plane_create`: the abort-and-remove lifecycle.
 //!
 //! ```text
 //! 1. mkdir <plane-dir>            ← the claim, atomic, EEXIST is fatal
@@ -31,7 +31,7 @@
 //! than against whatever this host last saw.
 //!
 //! **`post_worktree_create` scripts run after step 5**, past the point of no
-//! return, which is what makes ADR-0004's *"a script failure never unwinds
+//! return, which is what makes *"a script failure never unwinds
 //! anything"* true by construction: by then there is nothing left to stop. The
 //! plane is kept and the run exits `1`, because exiting `0` would hide a real
 //! failure.
@@ -68,7 +68,7 @@ pub struct CreateContext<'a> {
     pub on_lock_wait: &'a (dyn Fn(&Path) + Sync),
     /// Where merged script output goes as it arrives.
     pub on_script_output: &'a (dyn Fn(&[u8]) + Sync),
-    /// Where each member's steps and every lock wait are reported (ADR-0010).
+    /// Where each member's steps and every lock wait are reported.
     pub on_progress: ProgressSink<'a>,
 }
 
@@ -172,7 +172,7 @@ pub fn plane_create(
 /// What a `post_worktree_create` pass reports, where any of it did not work.
 ///
 /// The plane is **kept**: scripts run past the point of no return, so a failure
-/// there unwinds nothing — but exiting `0` would hide it (ADR-0004). Shared
+/// there unwinds nothing — but exiting `0` would hide it. Shared
 /// with `add`, which is the identical situation seen twice.
 pub fn script_failure(scripts: &[ScriptOutcome]) -> Option<EngineError> {
     scripts
@@ -247,7 +247,7 @@ fn fetch_first(projects: &[String], context: &CreateContext<'_>) -> Result<(), E
 
 /// What a request asks for that cannot be honoured whatever is on disk.
 ///
-/// The one rule here is ADR-0007's: [`BranchIntent::Resolve`] creates a branch
+/// The one rule here: [`BranchIntent::Resolve`] creates a branch
 /// when it does not resolve, so switching the fetch off turns
 /// `bp create @api:colleagues-branch --no-fetch` against a stale source repo
 /// into a new, unrelated branch of that name — found out at push time, having

@@ -3,7 +3,7 @@
 //! The "single self-contained file" story has one asterisk: bitplane requires
 //! git on `PATH`, and not just any git. `git worktree list --porcelain -z` —
 //! the only form that handles paths and lock reasons containing unsafe bytes
-//! correctly — landed in 2.36, so that is the floor (ADR-0001).
+//! correctly — landed in 2.36, so that is the floor.
 //!
 //! The version is checked **once**, on the first invocation, and every command
 //! fails with a message naming the requirement below it. There is no runtime
@@ -20,7 +20,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::EngineError;
 
-/// The oldest git bitplane runs against (ADR-0001).
+/// The oldest git bitplane runs against.
 pub const MINIMUM_GIT_VERSION: GitVersion = GitVersion::new(2, 36, 0);
 
 /// A git version, compared as `(major, minor, patch)` — which is the field
@@ -58,8 +58,7 @@ pub struct SystemGit {
     search_path: Option<PathBuf>,
 }
 
-/// The git version check, memoised: probed on first use and never again
-/// (ADR-0001).
+/// The git version check, memoised: probed on first use and never again.
 #[derive(Debug, Default)]
 pub struct GitPrerequisite<P: GitProbe = SystemGit> {
     probe: P,
@@ -175,7 +174,7 @@ impl<P: GitProbe> GitPrerequisite<P> {
 impl GitVersion {
     /// How a message names this version.
     ///
-    /// A zero patch is noise: git itself, ADR-0001 and every page of the
+    /// A zero patch is noise: git itself and every page of the
     /// reference call the floor **2.36**, so printing `2.36.0` at a user would
     /// be bitplane spelling the requirement differently from the document that
     /// states it. [`fmt::Display`] keeps all three components, because that is

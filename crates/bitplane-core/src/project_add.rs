@@ -6,7 +6,7 @@
 //! 3. lock the sentinel
 //! 4. git init --bare repo.git   ┐
 //!    git remote add origin      │ the source repo, built rather than cloned
-//!    git config …fetch = …      │ (ADR-0005)
+//!    git config …fetch = …      │
 //!    git fetch origin           │
 //!    git remote set-head -a     │
 //!    git config push.default    ┘
@@ -45,7 +45,7 @@ use crate::wire::{ProjectAddRequest, ProjectAdded};
 
 /// The refspec a bitplane-owned source repo is given. **Not a default** — it is
 /// what makes the plane-branch invariant, a fetch that always succeeds, and an
-/// honest `@{u}` true at the same time (ADR-0005).
+/// honest `@{u}` true at the same time.
 pub const CLONE_SHAPED_REFSPEC: &str = "+refs/heads/*:refs/remotes/origin/*";
 
 /// Everything `project_add` needs that is not in the request.
@@ -113,7 +113,7 @@ pub fn project_add(
     // another process, during the fetch that just happened. Checked last, so
     // the answer is as fresh as it can be made. What is left is the instant
     // between this and the rename, which only a lock on the whole registry
-    // would close — and there is no registry file to lock (ADR-0002).
+    // would close — and there is no registry file to lock.
     if let Some(blocker) = project_dir::nesting_blocker(context.directories, project.name())? {
         return Err(EngineError::ProjectNameNests {
             name: project.name().to_string(),
@@ -155,8 +155,7 @@ fn aborted(project: &ProjectDirectory, problem: Problem) -> EngineError {
 /// rather than a retry, because the user supplied new information in between.
 ///
 /// Nesting is checked after that, and separately, because it has no remedy of
-/// the same shape: `@acme` and `@acme/codestyle` cannot coexist at all
-/// (ADR-0009).
+/// the same shape: `@acme` and `@acme/codestyle` cannot coexist at all.
 fn resolve_name(
     request: &ProjectAddRequest,
     source: &ProjectSource,
@@ -250,8 +249,8 @@ fn first_free(name: &ProjectName, directories: &Directories) -> Option<String> {
         .map(|candidate| candidate.to_string())
 }
 
-/// The ADR-0005 sequence, in order, each step named so a failure says which one
-/// gave up.
+/// Builds the source repo, in order, each step named so a failure says
+/// which one gave up.
 fn build_source_repo(
     project: &ProjectDirectory,
     source: &ProjectSource,
@@ -276,7 +275,7 @@ fn build_source_repo(
 
     // Best effort, and deliberately so: a remote with no HEAD — an empty
     // repository — leaves the base unspecified, which is only an error at the
-    // moment a new branch has to be cut from it (ADR-0005).
+    // moment a new branch has to be cut from it.
     step(
         "origin",
         "could not be asked for its default branch",

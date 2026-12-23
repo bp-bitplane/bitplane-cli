@@ -4,7 +4,7 @@
  * 
  *  Three answers rather than a boolean, because *bitplane deleted your branch*
  *  and *bitplane left your branch alone because it owns nothing in that repo*
- *  are different pieces of news and a user reading a row needs both (ADR-0006).
+ *  are different pieces of news and a user reading a row needs both.
  * 
  *  Deliberately **not** `#[non_exhaustive]`, for the same reason [`MemberWork`]
  *  is not: every surface renders it, so a state added here and forgotten at a
@@ -34,7 +34,7 @@ export type BranchDisposition =
  *  Whether the branch asked for must exist, must not, or either.
  * 
  *  An intent flag rather than a lookup round trip: the ambiguity costs one
- *  field instead of a "does this branch exist?" call (ADR-0003).
+ *  field instead of a "does this branch exist?" call.
  */
 export type BranchIntent = 
 /**  Check the branch out if it resolves, and create it otherwise. */
@@ -70,7 +70,7 @@ export type CreatedMember = {
  *  Everything that can go wrong inside the engine.
  * 
  *  Serialisable in both directions, because a fan-out row carries one of these
- *  as data rather than as an envelope (ADR-0003).
+ *  as data rather than as an envelope.
  */
 export type EngineError = 
 /**  No `git` on `PATH`. */
@@ -79,7 +79,7 @@ export type EngineError =
 { error: "git_unusable"; message: string } | 
 /**  `git --version` printed something that is not a version. */
 { error: "git_version_unreadable"; reported: string } | 
-/**  `git` is older than bitplane's floor (ADR-0001). */
+/**  `git` is older than bitplane's floor. */
 { error: "git_too_old"; found: GitVersion; required: GitVersion } | 
 /**  The request could not be acted on as given. */
 { error: "invalid_request"; message: string } | 
@@ -93,7 +93,7 @@ export type EngineError =
 { error: "invalid_plane_id"; id: string; from_directory: boolean } | 
 /**
  *  The id names something that is already there. Classified, so the remedy
- *  names what is actually at the path (ADR-0004).
+ *  names what is actually at the path.
  */
 { error: "plane_id_in_use"; id: string; found: Occupant } | 
 /**
@@ -108,7 +108,7 @@ export type EngineError =
 /**
  *  A project name using `repo.git` or `bin` as a segment — both directories
  *  bitplane puts *inside* a project, and both skipped by name by the walk
- *  that finds projects (ADR-0009).
+ *  that finds projects.
  */
 { error: "reserved_name_segment"; name: string; segment: string } | 
 /**
@@ -163,7 +163,7 @@ export type EngineError =
  *  **same url**, so this is not a collision at all but a repo that is
  *  already registered. There is nothing to suggest and nothing to do, and
  *  offering `codestyle-2` to somebody re-running one command would propose
- *  a second copy of a repo they already have (ADR-0009).
+ *  a second copy of a repo they already have.
  */
 { error: "project_name_taken"; name: string; same_source: boolean; suggestion: string | null } | 
 /**
@@ -176,7 +176,7 @@ export type EngineError =
  *  overrides it rather than reciting the charset at someone who never
  *  chose a name.
  * 
- *  **No suggestion.** ADR-0007's fold-everything-to-`-` guess went with the
+ *  **No suggestion.** The old fold-everything-to-`-` guess went with the
  *  flat names that motivated it: now that the default is the forge's own
  *  path, a URL that cannot produce a name is a URL worth looking at rather
  *  than papering over.
@@ -186,7 +186,7 @@ export type EngineError =
  *  A `project_add` that did not finish. **The registration is unwound and
  *  the object store is kept**: `init --bare` + `fetch` is resumable in a
  *  way `clone` is not, so a partial object store is reused by the next
- *  attempt (ADR-0005). No `project.toml` was written, so by the existing
+ *  attempt. No `project.toml` was written, so by the existing
  *  rule the leftover directory simply is not a project.
  */
 { error: "project_add_aborted"; name: string; 
@@ -221,7 +221,7 @@ fetchable: number; problems: Problem[] } |
  *  `Resolve` creates a branch when it does not resolve, so
  *  `bp add @api:colleagues-branch --no-fetch` against a stale source repo
  *  silently creates a new, unrelated branch of that name and the user finds
- *  out at push time, having already committed (ADR-0007).
+ *  out at push time, having already committed.
  */
 { error: "branch_intent_requires_fetch"; 
 /**
@@ -259,8 +259,7 @@ legal_keys: string[] } |
 /**
  *  `create` produced no plane. The per-member rows ride inside the error,
  *  because the envelope `Err` is for operations that produced no durable
- *  state — "never started" and "started, then fully unwound" alike
- *  (ADR-0004).
+ *  state — "never started" and "started, then fully unwound" alike.
  */
 { error: "create_aborted"; id: string; members: PerMember<CreatedMember>[]; rollback: PerMember<null>[]; 
 /**  Whether the unwind itself failed, leaving a directory behind. */
@@ -317,7 +316,7 @@ considered: number; refusals: Refusal[] } |
  *  Raised by `create` and `add`, where by the time scripts run the plane is
  *  complete and there is nothing left to stop, and by `bp run`, where there
  *  never was. The two differ in one clause of the message and nothing else
- *  — re-running the script is the only move either way (ADR-0007).
+ *  — re-running the script is the only move either way.
  */
 { error: "script_failed"; 
 /**  Every script the run ran, in order. The failures are the problems. */
@@ -335,7 +334,7 @@ worktree_created: boolean } |
  *  collected-before-anything-is-touched and waiver-shaped, and *a waiver
  *  says "I accept losing **this** work, which I am looking at"*. A script's
  *  exit code is a program's opinion, not work the user is looking at, so no
- *  waiver covers it and `Waivers` stays at six (ADR-0007).
+ *  waiver covers it and `Waivers` stays at six.
  */
 { error: "script_blocked"; 
 /**
@@ -385,7 +384,7 @@ export type Finding =
  *  The **incomplete latch** is still set: this plane was claimed and never
  *  finished being built. It says something no other signal can — that the
  *  plane *never worked*, as opposed to having worked and since lost a
- *  worktree — which is what makes it safe to discard (ADR-0004).
+ *  worktree — which is what makes it safe to discard.
  */
 { finding: "create_never_completed"; 
 /**  The plane, because the remedy names it. */
@@ -404,7 +403,7 @@ ago: string | null } |
  * 
  *  The directory name **is** the plane's identity, so the stored id is a
  *  self-check and a disagreement is a positive signal — the plane was moved
- *  outside bitplane — rather than a problem to paper over (ADR-0008).
+ *  outside bitplane — rather than a problem to paper over.
  */
 { finding: "id_mismatch"; recorded: PlaneId; directory: string } | 
 /**
@@ -494,7 +493,7 @@ untracked: number;
 /**
  *  Commits on this branch contained in no `refs/remotes/origin/*`.
  *  Never `git branch -d`'s upstream comparison, which reports a branch
- *  already safe on the forge as unmerged (ADR-0006). No fetch is
+ *  already safe on the forge as unmerged. No fetch is
  *  performed, so a stale tracking ref can only make this too large.
  */
 ahead: number } | 
@@ -555,7 +554,7 @@ export type PerMember<T> = {
  *  One project's row.
  * 
  *  The same shape as [`PerMember`] under a different key, because the two key
- *  different things and ADR-0003 says so: [`MemberRef`] keys every plane
+ *  different things: [`MemberRef`] keys every plane
  *  fan-out, and [`ProjectName`] keys the `project_*` actions. Spelled twice
  *  rather than made generic, because the key's *name* is part of the wire
  *  format — a reader of a row should not have to know which fan-out it came
@@ -628,7 +627,7 @@ export type PlaneAdded = {
  *  Members arrive as the strings the user wrote, because telling
  *  `~/projects/weird:name` from `~/projects/bitplane:feat-x` needs the
  *  filesystem, and the engine is the side that has one — the same reason
- *  ADR-0003 puts plane discovery there.
+ *  plane discovery is there.
  */
 export type PlaneCreateRequest = {
 	/**
@@ -656,7 +655,7 @@ export type PlaneCreateRequest = {
 	 * 
 	 *  A field on the request rather than a behaviour inside [`BranchIntent`],
 	 *  so the intent stays a pure statement of intent and `Resolve` with
-	 *  `fetch: false` can be refused at request validation (ADR-0007).
+	 *  `fetch: false` can be refused at request validation.
 	 */
 	fetch: boolean,
 	/**
@@ -675,7 +674,7 @@ export type PlaneCreated = {
 	/**
 	 *  Whether Ctrl-C stopped the run. The rows are then what was unwound and
 	 *  what was never attempted, and they are the repair instruction rather
-	 *  than a courtesy (ADR-0004).
+	 *  than a courtesy.
 	 */
 	interrupted: boolean,
 	/**
@@ -712,7 +711,7 @@ export type PlaneDestroyRequest = {
 	 *  **A `project.toml` can never make a plane undestroyable**, because this
 	 *  is on the request: a blocking pre-script is switched off here and the
 	 *  teardown proceeds. That is the whole answer, and it needed no new
-	 *  mechanism (ADR-0007).
+	 *  mechanism.
 	 */
 	run_scripts: boolean,
 };
@@ -779,14 +778,14 @@ export type PlaneListRequest = {
  *  The path arm exists because a client cannot walk a *remote* filesystem up to
  *  `plane.toml`: without it every in-plane command would be resolve-then-act,
  *  two round trips, which is the precise failure mode coarse granularity exists
- *  to prevent (ADR-0003). The walk therefore runs in the engine.
+ *  to prevent. The walk therefore runs in the engine.
  */
 export type PlaneRef = 
 /**  Named outright, with `-p`. */
 { plane: "id"; id: string } | 
 /**
  *  The innermost plane containing this path. **Resolves to a plane, never
- *  to a member** (ADR-0008).
+ *  to a member**.
  */
 { plane: "containing_path"; path: string };
 
@@ -802,8 +801,8 @@ export type PlaneRemoveRequest = {
 	/**
 	 *  Whether to run the named members' `pre_worktree_remove` scripts.
 	 * 
-	 *  ADR-0006 made `plane_remove` *identical* to `destroy`, so its absence
-	 *  here was an oversight rather than a decision (ADR-0007).
+	 *  The same as on `destroy`: removing a member is destroying a one-member
+	 *  plane.
 	 */
 	run_scripts: boolean,
 };
@@ -824,7 +823,7 @@ export type PlaneRemoved = {
  * 
  *  On [`Engine`] and not [`Reader`]: it runs arbitrary user commands and writes
  *  logs, and *"a read never writes"* is supposed to be checkable by reading the
- *  trait (ADR-0003).
+ *  trait.
  */
 export type PlaneScriptsRequest = {
 	plane: PlaneRef,
@@ -848,7 +847,7 @@ export type PlaneShowRequest = {
 
 /**
  *  git's own answer about every member of one plane, rendered and stored
- *  nowhere — which is what makes it unable to go stale (ADR-0006).
+ *  nowhere — which is what makes it unable to go stale.
  */
 export type PlaneStatus = {
 	id: string,
@@ -875,7 +874,7 @@ export type PlaneView = {
 	directory: string,
 	/**
 	 *  The plane root's birth time, RFC 3339. Absent where the filesystem
-	 *  cannot supply one, and nothing gates on it (ADR-0008).
+	 *  cannot supply one, and nothing gates on it.
 	 */
 	created_at: string | null,
 	/**
@@ -898,8 +897,7 @@ export type Problem = {
 };
 
 /**
- *  What `create` reports while it works, on the fd `--progress-fd` names
- *  (ADR-0010).
+ *  What `create` reports while it works, on the fd `--progress-fd` names.
  * 
  *  A member event is a partial row of the result arriving early, keyed the way
  *  the row is. There is no terminal event: EOF and the exit status end the
@@ -920,7 +918,7 @@ log: string };
  * 
  *  One request per intent, not one per command line: a default name colliding
  *  and being re-run with `--name <suggestion>` is **two** requests, because the
- *  caller supplied new information in between (ADR-0003).
+ *  caller supplied new information in between.
  */
 export type ProjectAddRequest = {
 	/**
@@ -945,7 +943,7 @@ export type ProjectAdded = {
 	/**
 	 *  The base a new plane branch would be cut from. `None` where the forge
 	 *  named no default — not an error by itself, and only refused at the
-	 *  moment a new branch has to be cut (ADR-0005).
+	 *  moment a new branch has to be cut.
 	 */
 	default_branch: string | null,
 };
@@ -973,8 +971,8 @@ export type ProjectListing = {
 
 /**
  *  A project's host-unique name: a `/`-separated **path of segments**, each on
- *  the charset ADR-0007 settled. Never carries the sigil — the parser strips it
- *  once, at the read boundary, and it is a bare name everywhere after.
+ *  `[a-z0-9][a-z0-9._-]*`. Never carries the sigil — the parser strips it once,
+ *  at the read boundary, and it is a bare name everywhere after.
  */
 export type ProjectName = string;
 
@@ -996,7 +994,7 @@ export type ProjectSummary = {
 	source: ProjectSource,
 	/**
 	 *  Whether the source repo is on this host. One `stat`, never a stored
-	 *  field (ADR-0007).
+	 *  field.
 	 */
 	source_repo_present: boolean,
 };
@@ -1142,7 +1140,7 @@ export type ScriptName = string;
  * 
  *  `finished_at` is **not optional**, so a script killed mid-run leaves no
  *  record at all: "started but never finished" is unrepresentable, and Ctrl-C
- *  is the escape (ADR-0004).
+ *  is the escape.
  */
 export type ScriptOutcome = {
 	/**  The script's own name, which every script has by construction. */
@@ -1209,7 +1207,7 @@ export type StepState = "started" | "done" | "failed";
  *  Which of the two teardown verbs is speaking.
  * 
  *  They carry identical rules — removing a member destroys exactly as much work
- *  as destroying a one-member plane (ADR-0006) — so they share every failure and
+ *  as destroying a one-member plane — so they share every failure and
  *  differ only in the sentence they print.
  */
 export type Teardown = 

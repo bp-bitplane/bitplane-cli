@@ -1,18 +1,16 @@
 # Release plumbing, generated from here by `dist` (formerly cargo-dist).
 #
-# One config produces the whole channel set ADR-0001 committed to: per-target
-# archives on a GitHub Release, the `curl | sh` installer, and the npm wrapper.
+# One config produces every channel: per-target archives on a GitHub Release and
+# the `curl | sh` installer. The npm wrapper is switched off.
 # `.github/workflows/release.yml` is generated from this file and must never be
 # hand-edited — `dist generate` rewrites it, and CI checks that it is in sync.
 #
-# One thing here is **not** what ADR-0001 described. The ADR specified the npm
-# wrapper as "per-platform `optionalDependencies` (the esbuild / swc / Biome
-# pattern)". dist does not implement that pattern and offers no setting for it:
-# its npm package is a single package that fetches the right archive from the
-# release in a `postinstall` script. The outcome a user sees is the same — one
-# binary, nothing compiled — but it needs network access and runs scripts at
-# install time, so `npm install --ignore-scripts` and an offline mirror do not
-# work.
+# Before switching npm on: dist has no per-platform `optionalDependencies` (the
+# esbuild / swc / Biome pattern) and offers no setting for it. Its npm package
+# is a single one that fetches the right archive from the release in a
+# `postinstall` script. The outcome a user sees is the same (one binary, nothing
+# compiled), but it needs network access and runs scripts at install time, so
+# `npm install --ignore-scripts` and an offline mirror do not work.
 
 [workspace]
 members = ["cargo:."]

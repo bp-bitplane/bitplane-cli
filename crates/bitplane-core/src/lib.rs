@@ -2,12 +2,12 @@
 //!
 //! "Machine contract first; the human CLI renders it" — this crate owns the
 //! [`Engine`] traits, the wire types, the exit codes and the error envelope;
-//! `bitplane-cli` renders them (ADR-0001). An MCP surface or an SSH servant
+//! `bitplane-cli` renders them. An MCP surface or an SSH servant
 //! would be further renderings of the same types, which is why the envelope is
 //! constructed here and not at each surface.
 //!
-//! Paths are held as path types throughout and never as strings. ADR-0001 defers
-//! Windows, and that deferral binds exactly this one constraint.
+//! Paths are held as path types throughout and never as strings, so
+//! that Windows stays possible later.
 
 pub mod add;
 #[cfg(feature = "typescript")]

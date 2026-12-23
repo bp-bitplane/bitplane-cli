@@ -1,7 +1,7 @@
 //! The two renderings.
 //!
-//! **The stream is decided by what the output is, the rendering by the mode**
-//! (ADR-0003, as ticket 04 amended it). Results go to stdout and failures to
+//! **The stream is decided by what the output is, the rendering by the mode.**
+//! Results go to stdout and failures to
 //! stderr in both modes; only the rendering changes, and `--json` is the only
 //! switch. There is no TTY detection, so redirecting never changes the bytes.
 //!
@@ -183,7 +183,7 @@ fn removal_notes(member: &RemovedMember) -> String {
         BranchDisposition::Deleted => notes.push("branch deleted".to_owned()),
         // Said rather than left to silence: *bitplane owns no ref in that repo*
         // is news, and a user who has just torn a plane down wants to know
-        // their branch survived it (ADR-0006).
+        // their branch survived it.
         BranchDisposition::Kept => notes.push("branch kept".to_owned()),
         BranchDisposition::None => {}
     }

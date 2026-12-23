@@ -1,4 +1,4 @@
-//! `plane.toml`: three keys, and a path-keyed membership table (ADR-0008).
+//! `plane.toml`: three keys, and a path-keyed membership table.
 //!
 //! ```toml
 //! version = 1
@@ -233,7 +233,7 @@ fn read_members(path: &Path, document: &DocumentMut) -> Result<Vec<Member>, Engi
 
     for (key, value) in table.iter() {
         // A nested table is the failure a dotted key produces silently, which
-        // is why member keys are quoted (ADR-0008).
+        // is why member keys are quoted.
         let Some(Value::String(source)) = value.as_value() else {
             return Err(parse_error(
                 path,

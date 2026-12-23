@@ -8,18 +8,18 @@
 //! **A project is exactly a directory containing `project.toml`**, the mirror
 //! of "a plane is exactly a directory containing a plane file". That is what
 //! makes the set of registered projects self-describing: there is no registry
-//! file, no index and no database (ADR-0002). A directory holding a `repo.git`
+//! file, no index and no database. A directory holding a `repo.git`
 //! and no `project.toml` — what an interrupted `project add` leaves — is
 //! therefore simply not a project, and nothing lists it.
 //!
 //! **One sentinel per project directory**, at `.bitplane/lock`, guarding both
 //! `project.toml` and every git command that writes to the source repo. On the
 //! sentinel and never on the data file, because writing by atomic rename
-//! replaces the inode (ADR-0002).
+//! replaces the inode.
 //!
 //! Unlike a plane root, this one is **not claimed by atomic `mkdir`**. A
-//! failed `project add` keeps its object store so the retry can reuse it
-//! (ADR-0005), so an existing directory is a resumption rather than a
+//! failed `project add` keeps its object store so the retry can reuse it,
+//! so an existing directory is a resumption rather than a
 //! collision; what makes the name unique is `project.toml`, checked under the
 //! lock.
 
@@ -103,7 +103,8 @@ impl ProjectDirectory {
     }
 
     /// Takes the project's lock, on the sentinel rather than on any file it
-    /// guards.
+    /// guards. `git worktree lock` can't stand in for it: two concurrent calls
+    /// both succeeded in 20 of 50 runs, and it doesn't work on a bare repo.
     pub fn lock(&self, on_contended: impl FnOnce(&Path)) -> Result<Lock, EngineError> {
         let bitplane = self.path.join(RESERVED_SEGMENT);
         fs::create_dir_all(&bitplane).map_err(|err| EngineError::io(&bitplane, err))?;
@@ -129,8 +130,7 @@ impl ProjectDirectory {
     /// Whether the source repo this project names is on this host.
     ///
     /// One `stat`, never a stored field: "is it cloned here?" is a question the
-    /// filesystem answers and a `project.toml` could only answer stalely
-    /// (ADR-0007).
+    /// filesystem answers and a `project.toml` could only answer stalely.
     pub fn source_repo_present(&self, file: &ProjectFile) -> bool {
         source_repo_of(self, file).is_dir()
     }
@@ -147,7 +147,7 @@ pub fn source_repo_of(directory: &ProjectDirectory, file: &ProjectFile) -> PathB
 
 /// How deep the walk below will go. A **runaway guard** against a symlink loop
 /// or a pathological tree, not a limit on a name — names are uncapped, and
-/// ADR-0009 records the gap between the two as a known hole.
+/// a deeper name registers but is not listed, which is a known hole.
 pub const MAX_WALK_DEPTH: usize = 16;
 
 /// Every project registered on this host, in name order.

@@ -3,7 +3,7 @@
 //! A member is one worktree in a plane together with what it is a worktree
 //! *of*. That second half is the [`MemberRef`]: a registered project
 //! (`@codestyle`) or, for an **ad-hoc member**, an absolute path to a repo that
-//! is not registered (ADR-0008). The ref is what keys every plane fan-out, and
+//! is not registered. The ref is what keys every plane fan-out, and
 //! it is rendered identically on the command line, in `plane.toml`, on the wire
 //! and on screen — one spelling, so what a refusal prints is what you type
 //! back.
@@ -12,7 +12,7 @@
 //! required wherever a path is also accepted, which is the only position where
 //! the ambiguity exists — so `@acme/codestyle` is a project and bare
 //! `acme/codestyle` is a path, even though a project name may now contain a
-//! `/` (ADR-0009). The charset argument that used to be given here — *a name
+//! `/`. The charset argument that used to be given here — *a name
 //! contains no `/`, so the arms cannot collide* — was a second, accidental
 //! guarantee, and it is gone.
 
@@ -32,7 +32,7 @@ pub const PROJECT_SIGIL: char = '@';
 
 /// The longest a project name may be. A filesystem bound rather than a
 /// modelling opinion: **depth itself is uncapped**, because a forge nests as
-/// deeply as its groups do (ADR-0009).
+/// deeply as its groups do.
 pub const MAX_PROJECT_NAME_LENGTH: usize = 128;
 
 /// Segments a project name may not use.
@@ -43,7 +43,7 @@ pub const MAX_PROJECT_NAME_LENGTH: usize = 128;
 /// `repo.git` with no `project.toml` behind it. So a project called `@acme/bin`
 /// would sit at a path nothing ever enters: registrable once and invisible
 /// thereafter. The reservation is what makes the skip list safe; without it the
-/// skip list is the thing that loses projects (ADR-0009).
+/// skip list is the thing that loses projects.
 ///
 /// `.bitplane` needs no entry here — a segment cannot start with `.`.
 pub const RESERVED_NAME_SEGMENTS: [&str; 2] = [REPO_DIR_NAME, BIN_DIR_NAME];
@@ -61,8 +61,8 @@ pub enum MemberRef {
 }
 
 /// A project's host-unique name: a `/`-separated **path of segments**, each on
-/// the charset ADR-0007 settled. Never carries the sigil — the parser strips it
-/// once, at the read boundary, and it is a bare name everywhere after.
+/// `[a-z0-9][a-z0-9._-]*`. Never carries the sigil — the parser strips it once,
+/// at the read boundary, and it is a bare name everywhere after.
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(into = "String", try_from = "String")]
@@ -116,9 +116,9 @@ impl ProjectName {
     /// of their own — a segment cannot start with `.` — but a name is a path on
     /// disk now, and a path that can say `..` is a path that can escape.
     ///
-    /// **Strict everywhere, always.** The silent lowercasing ADR-0009 allows
-    /// belongs to name *derivation* and happens before this is called, so a
-    /// hand-edited `project.toml` carrying a capital is still a parse error and
+    /// **Strict everywhere, always.** The silent lowercasing of a
+    /// URL's path belongs to name *derivation* and happens before this is
+    /// called, so a hand-edited `project.toml` carrying a capital is still a parse error and
     /// never a file bitplane quietly rewrites.
     pub fn parse(name: &str) -> Result<ProjectName, EngineError> {
         if name.is_empty() || name.chars().count() > MAX_PROJECT_NAME_LENGTH {
@@ -189,8 +189,7 @@ impl ProjectName {
     /// Equal names are not nesting — that is `project_name_taken`, which has a
     /// remedy. This has none: the inner project would be swept away by a
     /// `project rm` of the outer one without being mentioned, and the walk,
-    /// stopping at the first `project.toml`, would never have listed it
-    /// (ADR-0009).
+    /// stopping at the first `project.toml`, would never have listed it.
     pub fn nests_with(&self, other: &ProjectName) -> bool {
         inside(&self.0, &other.0) || inside(&other.0, &self.0)
     }
@@ -198,8 +197,7 @@ impl ProjectName {
 
 impl WorktreePath {
     /// Reads a `plane.toml` member key, refusing everything that would let a
-    /// hand-edited file aim a later `destroy` outside the plane root
-    /// (ADR-0008).
+    /// hand-edited file aim a later `destroy` outside the plane root.
     pub fn parse(key: &str) -> Result<WorktreePath, MalformedWorktreePath> {
         if key.is_empty() {
             return Err(MalformedWorktreePath::Empty);
@@ -338,7 +336,7 @@ impl fmt::Display for ProjectName {
 }
 
 /// Rendered with forward slashes, which is what `plane.toml` stores. Identical
-/// to `Path`'s own rendering on every target ADR-0001 builds for.
+/// to `Path`'s own rendering on every target bitplane builds for.
 impl fmt::Display for WorktreePath {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.0.display().to_string())

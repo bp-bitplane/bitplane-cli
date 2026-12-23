@@ -1,7 +1,7 @@
 //! `project_list`: every project registered on this host.
 //!
 //! A **read**. No lock, no file written, nothing repaired — which is what makes
-//! it safe to run from a script or in a loop (ADR-0002).
+//! it safe to run from a script or in a loop.
 //!
 //! The projects directory *is* the registry: one `readdir`, and a directory
 //! without a `project.toml` is not a project and is skipped. That includes the

@@ -1,13 +1,13 @@
 //! The git commands bitplane runs against a source repo.
 //!
 //! bitplane owns a worktree's **existence and location**; the user owns its
-//! contents and its `HEAD` (ADR-0006). So this module adds worktrees, removes
+//! contents and its `HEAD`. So this module adds worktrees, removes
 //! them, and reads. It never commits, pushes, stashes, checks out or resets,
 //! and the absence of those verbs here is the boundary rule made structural.
 //!
 //! Every listing uses `git worktree list --porcelain -z`, the NUL-terminated
 //! form — the only one that handles paths and lock reasons containing unsafe
-//! bytes correctly, and the reason ADR-0001 floors git at 2.36.
+//! bytes correctly, and the reason git's floor is 2.36.
 
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
@@ -64,8 +64,8 @@ pub struct WorkingTree {
 /// How hard `git worktree remove` is allowed to push.
 ///
 /// Never a blanket flag. Each step up is unlocked by a waiver the user granted
-/// for something this very member has, which is what keeps ADR-0004's
-/// abort-path force from leaking onto `destroy`.
+/// for something this very member has, which is what keeps
+/// `create`'s abort-path force from leaking onto `destroy`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Insistence {
     /// Git's own refusal stands.
@@ -186,7 +186,7 @@ impl Git {
     /// first worth doing: for a bitplane-owned source repo `refs/heads/*` holds
     /// only the branches plane members were created on, so a colleague's branch
     /// is never there and asking [`Git::branch_exists`] alone would answer *no*
-    /// about a branch that plainly exists (ADR-0005).
+    /// about a branch that plainly exists.
     pub fn origin_branch(&self, repo: &Path, branch: &str) -> Result<Option<String>, EngineError> {
         let reference = format!("{ORIGIN_REFS}{branch}");
 
@@ -281,7 +281,7 @@ impl Git {
 
     /// `git init --bare <name>`, inside `parent`.
     ///
-    /// Neither `clone --mirror` nor `clone --bare` (ADR-0005): `--mirror` turns
+    /// Neither `clone --mirror` nor `clone --bare`: `--mirror` turns
     /// an ordinary `git push` from a worktree into a force-push-everything
     /// against the forge, and `--bare` copies the forge's branches into
     /// `refs/heads/*` before the refspec can be set, polluting the namespace
@@ -337,8 +337,7 @@ impl Git {
     ///
     /// Answers whether the forge named one. A remote with no HEAD — an empty
     /// repository — is not a failure: the base is then simply unspecified, and
-    /// that is only an error at the moment a new branch has to be cut from it
-    /// (ADR-0005).
+    /// that is only an error at the moment a new branch has to be cut from it.
     pub fn set_origin_head(&self, repo: &Path) -> Result<bool, EngineError> {
         self.status(repo, &["remote", "set-head", "origin", "-a"])
     }
@@ -457,7 +456,7 @@ impl Git {
 
     /// What git's own status says about the contents of the worktree at `at`.
     ///
-    /// A pure read: it shells out, answers, and stores nothing (ADR-0006). The
+    /// A pure read: it shells out, answers, and stores nothing. The
     /// index refresh `status` performs is git's own business and is safe,
     /// because `index.lock` is per-worktree.
     pub fn working_tree(&self, at: &Path) -> Result<WorkingTree, EngineError> {
@@ -491,7 +490,7 @@ impl Git {
     /// `git branch -d`'s check. A plane branch is cut from `origin/main` and
     /// keeps it as its upstream, so `-d` compares against the wrong ref and
     /// refuses a branch whose commits are already safe on the forge at
-    /// `origin/feat` (ADR-0006). Containment answers the question that matters:
+    /// `origin/feat`. Containment answers the question that matters:
     /// *is this work recoverable?*
     ///
     /// No fetch is performed, here or anywhere on the `destroy` path. A
@@ -521,7 +520,7 @@ impl Git {
     /// The abort path passes [`Insistence::Forced`] because by construction
     /// nothing in the abort window is the user's yet. On `destroy` and `remove`
     /// the same flag is reached for **only** where the user waived the very
-    /// thing git is refusing over, which is what stops ADR-0004's scoped force
+    /// thing git is refusing over, which is what stops `create`'s force
     /// from being "consistency-fixed" into a hole in the uncommitted-work veto.
     pub fn remove_worktree(
         &self,
@@ -560,7 +559,7 @@ impl Git {
     /// This is the one read that makes git write — `git status` refreshes the
     /// per-worktree index, so it can touch `index.lock`. That lock is
     /// per-worktree and never shared, and bitplane stores nothing either way:
-    /// "a read never writes" is about bitplane's own state (ADR-0003).
+    /// "a read never writes" is about bitplane's own state.
     pub fn working_tree_changes(&self, at: &Path) -> Result<(usize, usize), EngineError> {
         let listing = self.run(at, &["status", "--porcelain", "-z"])?;
 
@@ -572,8 +571,8 @@ impl Git {
     ///
     /// Deliberately **not** `git branch -d`'s check, which compares against the
     /// branch's upstream — for a plane branch that is `origin/main`, so `-d`
-    /// falsely reports a branch already safe on the forge as unmerged
-    /// (ADR-0006). No fetch is performed: a stale tracking ref can only make
+    /// falsely reports a branch already safe on the forge as unmerged.
+    /// No fetch is performed: a stale tracking ref can only make
     /// this too large, never too small.
     pub fn commits_not_on_origin(&self, at: &Path) -> Result<usize, EngineError> {
         let counted = self.run(
@@ -883,7 +882,7 @@ mod tests {
 
     #[test]
     fn a_path_containing_a_newline_survives_the_nul_terminated_form() {
-        // The reason ADR-0001 floors git at 2.36: `-z` is the only form that
+        // The reason git's floor is 2.36: `-z` is the only form that
         // does not mangle this.
         let listing = "worktree /repos/od\nd\0HEAD abc\0branch refs/heads/main\0\0";
 

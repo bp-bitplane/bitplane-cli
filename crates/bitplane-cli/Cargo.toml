@@ -8,7 +8,7 @@ authors.workspace = true
 repository.workspace = true
 homepage.workspace = true
 
-# ADR-0001: bitplane is deliberately not published to crates.io. Saying so here
+# bitplane is deliberately not published to crates.io. Saying so here
 # means an accidental `cargo publish` is refused rather than regretted.
 publish = false
 

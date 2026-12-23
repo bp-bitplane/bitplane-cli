@@ -2,7 +2,7 @@
 //!
 //! Every file bitplane owns goes through [`write_atomically`]: a temp file **in
 //! the target's own directory**, `fsync`'d, renamed, and then the parent
-//! directory `fsync`'d (ADR-0002).
+//! directory `fsync`'d.
 //!
 //! Each step earns its place. The temp file is a sibling because `rename(2)`
 //! across filesystems fails `EXDEV`, and `~/planes` on its own volume is

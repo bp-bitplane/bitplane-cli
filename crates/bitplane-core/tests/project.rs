@@ -3,8 +3,8 @@
 //! Real rather than stubbed, because every acceptance criterion here is about
 //! what git actually does with the repo bitplane built — which refs land where,
 //! what a fetch writes, and what survives a failure. A fake git would only test
-//! bitplane's idea of git, and the whole point of ADR-0005 is that bitplane's
-//! idea of git was wrong twice.
+//! bitplane's idea of git, and that idea was
+//! wrong twice: `clone --mirror` and `clone --bare` both looked right.
 //!
 //! The "forge" in these tests is an ordinary local repository. A path is a git
 //! URL, so `init --bare` + `remote add` + `fetch` against one exercises exactly

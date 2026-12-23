@@ -93,8 +93,7 @@ words.
 
 [The CLI's glossary](https://bitplane.cloud/docs/cli/glossary) and
 [the protocol's](https://protocol.bitplane.cloud/reference/glossary) define the
-terms, and `docs/adr/` holds the decisions. Every ticket, page and identifier uses
-those words and no synonyms.
+terms. Every ticket, page and identifier uses those words and no synonyms.
 
 ## Cutting a release
 
@@ -121,7 +120,7 @@ CI runs `dist generate --check` on every pull request, so an edit to the config
 without a regenerate fails there rather than at the tag.
 
 `crates/bitplane-cli/tests/release.rs` covers the rest of the plumbing: that the
-targets are ADR-0001's four, that both musl targets are checked for static
+targets are the four supported ones, that both musl targets are checked for static
 linking, and that nothing can reach crates.io.
 
 ### One thing has to be done by hand, once

@@ -12,7 +12,7 @@
 //! [`preflight_all`] answers *can the branch be honoured*, which is a question
 //! about refs and so must be asked **after** the fetch. Everything either half
 //! refuses is collected before the claim, so the common mistake fails with
-//! nothing created at all (ADR-0004).
+//! nothing created at all.
 
 use std::path::{Path, PathBuf};
 
@@ -43,7 +43,7 @@ pub enum Base {
     /// branch is cut from the remote-tracking ref and tracks it. Joining.
     ///
     /// Reachable only because the fetch ran first, which is the whole of why
-    /// `Resolve` insists on one (ADR-0007).
+    /// `Resolve` insists on one.
     Forge(String),
     /// Nothing anywhere has this branch, so it is cut from the **base branch**:
     /// `refs/remotes/origin/HEAD`, or the source repo's own `HEAD`. Starting.
@@ -100,7 +100,7 @@ pub struct PlannedMember {
     pub repository: PathBuf,
     /// Whether bitplane built this source repo and so owns its refs — which is
     /// what decides whether there is anything to fetch and, later, whether
-    /// `destroy` may delete the member's branch (ADR-0007).
+    /// `destroy` may delete the member's branch.
     pub owned: bool,
 }
 
@@ -262,7 +262,7 @@ fn resolve(
             // project's repo is at `<project-dir>/repo.git`, so deriving from
             // it would land every owned member at `<name>/repo.git`. A URL is
             // not a path either, and `ProjectSource` is what knows how to strip
-            // a transport and a trailing `.git` (ADR-0005).
+            // a transport and a trailing `.git`.
             let path = file.source.worktree_path()?;
 
             (

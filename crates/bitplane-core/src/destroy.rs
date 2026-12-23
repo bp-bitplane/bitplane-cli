@@ -1,4 +1,4 @@
-//! `plane_destroy` and `plane_remove`: the converging teardown (ADR-0004).
+//! `plane_destroy` and `plane_remove`: the converging teardown.
 //!
 //! ```text
 //! 1. open the plane, take its lock
@@ -20,8 +20,7 @@
 //! A pre-script that exits non-zero **blocks** — nothing is removed — which is
 //! its own error and not a refusal, because a script's exit code is a program's
 //! opinion rather than work the user is looking at. `--no-scripts` is on the
-//! request, so a `project.toml` can never make a plane undestroyable
-//! (ADR-0007).
+//! request, so a `project.toml` can never make a plane undestroyable.
 //!
 //! **It converges rather than rolling back.** You cannot un-remove a worktree,
 //! so an interrupted or half-failed run is finished by running it again:
@@ -32,8 +31,8 @@
 //! removed** here, so the window in which a plane is visible strictly contains
 //! the window in which it exists. Anything that exists can be found and named.
 //!
-//! Nothing on this path passes git's force flag unconditionally. ADR-0004
-//! scoped that to `create`'s abort window, where by construction nothing is the
+//! Nothing on this path passes git's force flag unconditionally. That is
+//! reserved for `create`'s abort window, where by construction nothing is the
 //! user's yet; here each `--force` is unlocked by a waiver the user granted for
 //! something this very member has.
 //!
@@ -44,7 +43,7 @@
 //! above has already run and a branch that got this far is provably recoverable
 //! from the forge. For an **adopted** project or an **ad-hoc member** no ref is
 //! touched at all: bitplane cannot tell a branch it created from one the user
-//! has had for two years in a repo it merely pointed at (ADR-0006).
+//! has had for two years in a repo it merely pointed at.
 
 use std::path::{Path, PathBuf};
 
@@ -430,7 +429,7 @@ fn inspect(
     // refusal over work that is not going anywhere.
     let contained = match (at.is_dir(), owned, &branch) {
         // No fetch, here or anywhere on this path: a stale tracking ref can
-        // only make the answer more conservative (ADR-0006).
+        // only make the answer more conservative.
         (true, _, _) => Some(match context.git.head_commit(at)? {
             Some(tip) => context.git.contained_in_origin(source, &tip)?,
             None => false,

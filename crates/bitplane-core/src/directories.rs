@@ -1,6 +1,6 @@
 //! Where a host keeps its planes and its projects.
 //!
-//! Exactly one planes directory and one projects directory per host (ADR-0002),
+//! Exactly one planes directory and one projects directory per host,
 //! each resolved by **flag > environment > config > default**.
 //!
 //! | directory | flag | environment | config key | default |
@@ -195,8 +195,7 @@ fn directory(
 /// Expands a leading `~/` in a **config** value.
 ///
 /// Config is the one file where it is answerable: `plane.toml` is read over SSH
-/// and "whose home" has no answer there, so its paths are stored literally
-/// (ADR-0008).
+/// and "whose home" has no answer there, so its paths are stored literally.
 fn expand_home(value: &str, environment: &impl Environment) -> Result<PathBuf, EngineError> {
     match value.strip_prefix("~/") {
         Some(rest) => Ok(home(environment)?.join(rest)),

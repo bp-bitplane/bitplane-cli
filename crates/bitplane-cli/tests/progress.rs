@@ -1,4 +1,4 @@
-//! `--progress-fd`: what `bp create` reports on a third channel (ADR-0010).
+//! `--progress-fd`: what `bp create` reports on a third channel.
 //!
 //! The fd is handed to the child as fd 3, the way a daemon or a shell's
 //! `3>progress.jsonl` would, and read back once `bp` has exited.

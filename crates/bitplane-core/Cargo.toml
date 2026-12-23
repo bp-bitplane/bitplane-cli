@@ -8,7 +8,7 @@ authors.workspace = true
 repository.workspace = true
 homepage.workspace = true
 
-# ADR-0001: bitplane is deliberately not published to crates.io. Saying so here
+# bitplane is deliberately not published to crates.io. Saying so here
 # means an accidental `cargo publish` is refused rather than regretted.
 publish = false
 
@@ -16,7 +16,7 @@ publish = false
 serde.workspace = true
 serde_json.workspace = true
 toml_edit.workspace = true
-# Same pins as bitplane-cc, so the TypeScript both emit agrees (ADR-0010).
+# Same pins as bitplane-cc, so the TypeScript both emit agrees.
 specta = { version = "=2.0.0-rc.25", features = ["derive"], optional = true }
 specta-serde = { version = "=0.0.12", optional = true }
 specta-typescript = { version = "=0.0.12", optional = true }

@@ -25,7 +25,7 @@ pub const GENERATED_ID_PREFIX: &str = "bp-";
 pub const MAX_PLANE_ID_LENGTH: usize = 64;
 
 /// How many times a generated id may collide before bitplane concludes that
-/// something other than collision is wrong (ADR-0002).
+/// something other than collision is wrong.
 pub const GENERATED_ID_ATTEMPTS: usize = 5;
 
 /// A plane id: lowercase `[a-z0-9][a-z0-9._-]*`, 64 characters at most.
@@ -66,7 +66,7 @@ impl PlaneId {
     /// A fresh `bp-<hex8>`.
     ///
     /// There is no allocator and no coordination: collisions are detected by
-    /// attempting the directory create and retrying (ADR-0002), so this only
+    /// attempting the directory create and retrying, so this only
     /// has to be unlikely to repeat, not guaranteed unique.
     pub fn generate() -> Result<PlaneId, EngineError> {
         let mut bytes = [0u8; 4];
@@ -126,7 +126,7 @@ impl TryFrom<String> for PlaneId {
 /// `[a-z0-9][a-z0-9._-]*`, 64 characters at most.
 ///
 /// Public because a **script name** is checked against exactly this set, so
-/// that a user-chosen name is never trusted into a path (ADR-0007). One
+/// that a user-chosen name is never trusted into a path. One
 /// definition rather than two that could drift apart.
 pub fn is_well_formed_id(id: &str) -> bool {
     let mut characters = id.chars();
@@ -146,7 +146,7 @@ pub fn is_well_formed_id(id: &str) -> bool {
 
 /// The system's entropy, read directly.
 ///
-/// `/dev/urandom` rather than a crate: ADR-0001 is POSIX-only, and the only
+/// `/dev/urandom` rather than a crate: bitplane is POSIX-only, and the only
 /// consumer is an id whose uniqueness is enforced by `mkdir` regardless.
 fn random_bytes(into: &mut [u8]) -> Result<(), EngineError> {
     let source = std::path::Path::new("/dev/urandom");

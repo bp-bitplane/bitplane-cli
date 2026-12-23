@@ -1,4 +1,4 @@
-//! `project.toml`: a version, a name, a source, and the scripts (ADR-0007).
+//! `project.toml`: a version, a name, a source, and the scripts.
 //!
 //! ```toml
 //! version = 1
@@ -26,7 +26,7 @@
 //! `FETCH_HEAD`, which git writes on every fetch. Storing it would make every
 //! fetch do a read-modify-write under the project lock for a field nothing
 //! gates on. `default_branch` is not a field either — git already stores it,
-//! durably, at `refs/remotes/origin/HEAD` (ADR-0005).
+//! durably, at `refs/remotes/origin/HEAD`.
 
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -129,7 +129,7 @@ impl ProjectFile {
     /// declaration form: *"what runs at `post_worktree_create`, in what order"*
     /// is not answerable from any single place in the file — you read every
     /// table, in order — so `bp project show` prints what this returns rather
-    /// than leaving it as a config-reading problem (ADR-0007).
+    /// than leaving it as a config-reading problem.
     pub fn at(&self, point: ScriptPoint) -> Vec<&Script> {
         self.scripts
             .iter()
@@ -199,7 +199,7 @@ impl ProjectSource {
     /// stable, globally unique, agreed on by everyone who clones the repo — so
     /// the whole path after the host becomes the name. A source that names no
     /// host is a filesystem path, which is an accident of where a home
-    /// directory happens to sit, so only its last segment does (ADR-0009).
+    /// directory happens to sit, so only its last segment does.
     ///
     /// The derived name is **lowercased silently**. That is a normalisation
     /// rather than a guess: two names differing only in case are one directory
@@ -385,7 +385,7 @@ fn read_source(
 /// Everything else is checked here and nowhere later: a misspelled toggle in a
 /// hand-written file must fail loudly at every read — `bp project show` and
 /// `bp doctor` included — rather than silently costing the user a script that
-/// never runs with no trace of why (ADR-0007).
+/// never runs with no trace of why.
 fn read_scripts(
     path: &Path,
     document: &toml_edit::DocumentMut,

@@ -2,8 +2,8 @@
 //! say they accept losing.
 //!
 //! A **waiver** says *"I accept losing **this** work, which I am looking at"*.
-//! A **refusal** is what is left when that sentence cannot honestly be said
-//! (ADR-0006). The five reasons here are all of the first shape; the refusals
+//! A **refusal** is what is left when that sentence cannot honestly be said.
+//! The five reasons here are all of the first shape; the refusals
 //! that are not — `project_in_use`, `plane_incomplete`, `branch_occupied` — have
 //! no waiver at all and live in [`crate::EngineError`] instead.
 //!

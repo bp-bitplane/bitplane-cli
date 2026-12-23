@@ -2,7 +2,7 @@
 //!
 //! The envelope is constructed here, in the core crate, so the JSON written to
 //! stderr is byte-identical across the CLI, a future MCP surface and the SSH
-//! servant (ADR-0003). stdout carries results only.
+//! servant. stdout carries results only.
 
 use std::error::Error;
 use std::fmt;
@@ -50,7 +50,7 @@ pub struct Problem {
 /// Everything that can go wrong inside the engine.
 ///
 /// Serialisable in both directions, because a fan-out row carries one of these
-/// as data rather than as an envelope (ADR-0003).
+/// as data rather than as an envelope.
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "error", rename_all = "snake_case")]
@@ -62,7 +62,7 @@ pub enum EngineError {
     GitUnusable { message: String },
     /// `git --version` printed something that is not a version.
     GitVersionUnreadable { reported: String },
-    /// `git` is older than bitplane's floor (ADR-0001).
+    /// `git` is older than bitplane's floor.
     GitTooOld {
         found: GitVersion,
         required: GitVersion,
@@ -76,7 +76,7 @@ pub enum EngineError {
     /// A plane id outside `[a-z0-9][a-z0-9._-]*`, 64 characters at most.
     InvalidPlaneId { id: String, from_directory: bool },
     /// The id names something that is already there. Classified, so the remedy
-    /// names what is actually at the path (ADR-0004).
+    /// names what is actually at the path.
     PlaneIdInUse { id: String, found: Occupant },
     /// `bp create --here` from a directory that is not directly inside the
     /// planes directory.
@@ -87,7 +87,7 @@ pub enum EngineError {
     InvalidProjectName { name: String },
     /// A project name using `repo.git` or `bin` as a segment — both directories
     /// bitplane puts *inside* a project, and both skipped by name by the walk
-    /// that finds projects (ADR-0009).
+    /// that finds projects.
     ReservedNameSegment { name: String, segment: String },
     /// A project name that would live inside another project's directory, or
     /// contain one. Unwaivable: the damage lands on a project the user is not
@@ -137,7 +137,7 @@ pub enum EngineError {
     /// **same url**, so this is not a collision at all but a repo that is
     /// already registered. There is nothing to suggest and nothing to do, and
     /// offering `codestyle-2` to somebody re-running one command would propose
-    /// a second copy of a repo they already have (ADR-0009).
+    /// a second copy of a repo they already have.
     ProjectNameTaken {
         name: String,
         same_source: bool,
@@ -152,7 +152,7 @@ pub enum EngineError {
     /// overrides it rather than reciting the charset at someone who never
     /// chose a name.
     ///
-    /// **No suggestion.** ADR-0007's fold-everything-to-`-` guess went with the
+    /// **No suggestion.** The old fold-everything-to-`-` guess went with the
     /// flat names that motivated it: now that the default is the forge's own
     /// path, a URL that cannot produce a name is a URL worth looking at rather
     /// than papering over.
@@ -160,7 +160,7 @@ pub enum EngineError {
     /// A `project_add` that did not finish. **The registration is unwound and
     /// the object store is kept**: `init --bare` + `fetch` is resumable in a
     /// way `clone` is not, so a partial object store is reused by the next
-    /// attempt (ADR-0005). No `project.toml` was written, so by the existing
+    /// attempt. No `project.toml` was written, so by the existing
     /// rule the leftover directory simply is not a project.
     ProjectAddAborted {
         name: String,
@@ -194,7 +194,7 @@ pub enum EngineError {
     /// `Resolve` creates a branch when it does not resolve, so
     /// `bp add @api:colleagues-branch --no-fetch` against a stale source repo
     /// silently creates a new, unrelated branch of that name and the user finds
-    /// out at push time, having already committed (ADR-0007).
+    /// out at push time, having already committed.
     BranchIntentRequiresFetch {
         /// The branch that would have been cut, where the request named one, so
         /// the remedy can say which. `None` where every member carried its own.
@@ -232,8 +232,7 @@ pub enum EngineError {
     GitFailed { message: String },
     /// `create` produced no plane. The per-member rows ride inside the error,
     /// because the envelope `Err` is for operations that produced no durable
-    /// state — "never started" and "started, then fully unwound" alike
-    /// (ADR-0004).
+    /// state — "never started" and "started, then fully unwound" alike.
     CreateAborted {
         id: String,
         members: Vec<PerMember<CreatedMember>>,
@@ -292,7 +291,7 @@ pub enum EngineError {
     /// Raised by `create` and `add`, where by the time scripts run the plane is
     /// complete and there is nothing left to stop, and by `bp run`, where there
     /// never was. The two differ in one clause of the message and nothing else
-    /// — re-running the script is the only move either way (ADR-0007).
+    /// — re-running the script is the only move either way.
     ScriptFailed {
         /// Every script the run ran, in order. The failures are the problems.
         outcomes: Vec<ScriptOutcome>,
@@ -307,7 +306,7 @@ pub enum EngineError {
     /// collected-before-anything-is-touched and waiver-shaped, and *a waiver
     /// says "I accept losing **this** work, which I am looking at"*. A script's
     /// exit code is a program's opinion, not work the user is looking at, so no
-    /// waiver covers it and `Waivers` stays at six (ADR-0007).
+    /// waiver covers it and `Waivers` stays at six.
     ScriptBlocked {
         /// The whole pass, in order: what had already run when one blocked is
         /// what the user has to unwind.
@@ -342,7 +341,7 @@ pub enum Occupant {
 /// Which of the two teardown verbs is speaking.
 ///
 /// They carry identical rules — removing a member destroys exactly as much work
-/// as destroying a one-member plane (ADR-0006) — so they share every failure and
+/// as destroying a one-member plane — so they share every failure and
 /// differ only in the sentence they print.
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -1165,7 +1164,7 @@ impl Problem {
     }
 
     /// A problem with one path. The path is rendered only here, at the wire
-    /// boundary; it is held as a path type everywhere else (ADR-0001).
+    /// boundary; it is held as a path type everywhere else.
     pub fn about_path(path: &Path, message: impl Into<String>) -> Problem {
         Problem::about(path.display().to_string(), message)
     }
@@ -1209,7 +1208,7 @@ mod tests {
     #[test]
     fn the_envelope_is_the_five_contract_fields_in_order() {
         // Asserted on the exact bytes: the envelope has to serialise identically
-        // across the CLI, an MCP surface and the SSH servant (ADR-0003).
+        // across the CLI, an MCP surface and the SSH servant.
         let envelope = ErrorEnvelope::usage("no_command", "no command given")
             .with_remedy("Run `bp --help` to see what bp can do.");
 

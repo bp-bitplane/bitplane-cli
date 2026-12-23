@@ -1,8 +1,8 @@
 //! The one timestamp bitplane writes, and the one it says out loud.
 //!
-//! ADR-0003 kept a date library out of the contract — timestamps are RFC 3339
+//! The contract needs no date library — timestamps are RFC 3339
 //! strings on the wire — and the only thing bitplane *writes* is the incomplete
-//! latch, whose contents nothing parses (ADR-0004). So the whole requirement is
+//! latch, whose contents nothing parses. So the whole requirement is
 //! "render a `SystemTime` as UTC RFC 3339", which is a dozen lines of civil
 //! calendar arithmetic and not a dependency.
 //!

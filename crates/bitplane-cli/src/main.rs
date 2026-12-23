@@ -2,7 +2,7 @@
 //!
 //! The CLI owns argument parsing and presentation and nothing else. Every
 //! failure it reports is an [`ErrorEnvelope`] built in `bitplane-core`, written
-//! to stderr; stdout carries results only (ADR-0003).
+//! to stderr; stdout carries results only.
 
 mod interrupt;
 mod progress;
@@ -39,7 +39,7 @@ struct Cli {
     #[command(subcommand)]
     command: Option<Command>,
 
-    /// Read one request as JSON from stdin instead of a command (ADR-0010).
+    /// Read one request as JSON from stdin instead of a command.
     #[arg(long)]
     stdin: bool,
 
@@ -227,7 +227,7 @@ struct FetchArg {
 ///
 /// Available on **every** command that runs them, which is the whole answer to
 /// *can a `project.toml` make a plane undestroyable*: it cannot, because
-/// `bp destroy --no-scripts` always works (ADR-0007).
+/// `bp destroy --no-scripts` always works.
 #[derive(Debug, Args)]
 struct ScriptsArg {
     /// Do not run the scripts bound to this command's lifecycle point.
@@ -344,7 +344,7 @@ struct HealthArgs {
 /// The cost tiers, as the command line spells them.
 ///
 /// `cheap` is the default because a listing runs constantly and must not spawn
-/// a git per member; `full` is the opt-in that does (ADR-0003).
+/// a git per member; `full` is the opt-in that does.
 #[derive(Debug, Clone, Copy, ValueEnum)]
 #[value(rename_all = "snake_case")]
 enum HealthLevel {
@@ -493,7 +493,7 @@ fn answer(
         engine = engine.reporting_progress(move |event| progress.report(event));
     }
 
-    // git is checked once, before any command touches anything (ADR-0001).
+    // git is checked once, before any command touches anything.
     engine.ensure_git_supported()?;
 
     let request = match input {
@@ -562,7 +562,7 @@ fn render_parse_outcome(error: clap::Error, rendering: Rendering) -> Invocation 
     use clap::error::ErrorKind;
 
     match error.kind() {
-        // What a client checks before it sends a request (ADR-0010).
+        // What a client checks before it sends a request.
         ErrorKind::DisplayVersion if rendering == Rendering::Json => Invocation {
             stdout: format!(
                 "{}\n",
@@ -683,7 +683,7 @@ fn project_name(value: &str) -> Result<ProjectName, EngineError> {
 ///
 /// Without `--plane` it is the one containing the current directory — carried
 /// as a path so the **engine** walks it, which is what keeps the resolution
-/// executable against a remote host (ADR-0003).
+/// executable against a remote host.
 ///
 /// `BITPLANE_PLANE_DIR` and `BITPLANE_PLANE_ID` are deliberately not consulted.
 /// bitplane writes them for scripts and never reads them back: a stale one
