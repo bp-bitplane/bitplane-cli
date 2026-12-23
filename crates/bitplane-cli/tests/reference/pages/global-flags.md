@@ -10,8 +10,8 @@ Everything on this page works as described.
 
 | flag | default | what it does |
 | --- | --- | --- |
-| `--planes-dir <path>` | a directory | Where plane directories live for this invocation. |
-| `--projects-dir <path>` | a directory | Where project directories live for this invocation. |
+| `--planes-dir <path>` | a directory | Where plane roots live for this invocation. |
+| `--projects-dir <path>` | a directory | Where project roots live for this invocation. |
 | `--config <path>` | a file | The config file to read instead of the default. |
 | `--json` | — | Render machine output instead of human output — the response on stdout, a failure on stderr. See `--json` below. |
 | `-h`, `--help` | — | Print help for the command and exit `0`. |
