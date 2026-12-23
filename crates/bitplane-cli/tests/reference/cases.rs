@@ -43,7 +43,7 @@ pub enum Expectation {
 /// The cases for one page.
 pub fn of(page: &str) -> Vec<Case> {
     match page {
-        "exit-codes.md" | "global-flags.md" => vec![],
+        "global-flags.md" => vec![],
         "progress-fd.md" => progress_fd(),
         "requests-on-stdin.md" => requests_on_stdin(),
         "member-syntax.md" => member_syntax(),
@@ -694,12 +694,7 @@ fn project_fetch() -> Vec<Case> {
         },
         Case {
             example: "The forge is unreachable",
-            expectation: Expectation::NotBuilt(
-                "a failed fetch is reported as git_failed, quoting git's own \
-                 `git fetch --quiet exited 128`, rather than in the \
-                 `could not fetch origin:` words this page and \
-                 `bp project add` both use",
-            ),
+            expectation: Expectation::Matches,
             build: |world| {
                 let registry = registry(world);
                 fs::remove_dir_all(&registry).expect("take the forge away");

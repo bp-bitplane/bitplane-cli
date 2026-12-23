@@ -172,7 +172,7 @@ impl ProjectFile {
 impl ProjectSource {
     /// Where a worktree of this source lands, relative to the plane directory
     /// root: the last two segments of the source's path, per the layout table
-    /// in `CONTEXT.md`.
+    /// on the docs' member syntax page.
     ///
     /// Derived here rather than by [`crate::MemberRef`] because a URL is not a
     /// path — `git@gitlab.com:acme/codestyle.git` has to lose its transport

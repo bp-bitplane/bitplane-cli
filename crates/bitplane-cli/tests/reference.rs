@@ -1,6 +1,6 @@
 //! The CLI reference, run as a test suite.
 //!
-//! Every example on every page under `website/docs/reference/` is an
+//! Every example on every page under `tests/reference/pages/` is an
 //! invocation and the bytes it printed. This suite stages the world each one
 //! assumes, runs the command **as the page writes it**, and asserts the page's
 //! own text against what came back — so a page and the binary cannot disagree
@@ -72,7 +72,6 @@ mod reference {
     use super::*;
 
     pages! {
-        exit_codes => "exit-codes.md",
         global_flags => "global-flags.md",
         member_syntax => "member-syntax.md",
         progress_fd => "progress-fd.md",
@@ -304,7 +303,8 @@ fn attempt(case: &Case, example: &Example, page: &Page) -> Result<(), String> {
 fn both_renderings(world: &World, example: &Example) -> Result<(), String> {
     let run = world.run_with(&example.command, &["--json"]);
 
-    if !run.stdout.is_empty() {
+    // A fan-out that partly failed answers with its rows as well.
+    if example.stdout.is_empty() && !run.stdout.is_empty() {
         return Err(format!("  --json put a failure on stdout: {}", run.stdout));
     }
 

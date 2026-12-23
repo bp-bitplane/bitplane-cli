@@ -92,7 +92,7 @@ impl MemberRef {
     /// Where this member's worktree goes, relative to the plane directory root.
     ///
     /// The derivation is the last two segments of the source, per the layout
-    /// table in `CONTEXT.md`: `git@gitlab.com:acme/codestyle.git` and
+    /// table on the docs' member syntax page: `git@gitlab.com:acme/codestyle.git` and
     /// `~/projects/bitplane` become `acme/codestyle` and `projects/bitplane`.
     pub fn worktree_path(&self, source: &Path) -> Result<WorktreePath, EngineError> {
         let derived = WorktreePath::derived_from(source)?;

@@ -1,10 +1,10 @@
-//! The published reference, read as data.
+//! The reference's examples, read as data.
 //!
-//! The pages under `website/docs/reference/` are the specification, so the
-//! snapshot suite takes its expectations **out of them** rather than out of a
-//! parallel set of golden files. A golden file is a second place to edit, and a
-//! second place to edit is where a documentation suite starts agreeing with
-//! itself instead of with the docs.
+//! The pages under `tests/reference/pages/` are a copy of the examples in the
+//! reference published from bitplane-docs, and the snapshot suite takes its
+//! expectations **out of them**. Nothing keeps the copy in step with the
+//! published pages: a change to one needs the same change to the other, as
+//! `tests/reference/AGENTS.md` says.
 //!
 //! An **example** is a fenced block whose first line starts with `$ bp `,
 //! followed by the block or two that hold what it printed. That is the shape
@@ -100,10 +100,10 @@ pub fn page(relative: &str) -> Page {
     read(&path, relative)
 }
 
-/// Where the published reference lives.
+/// Where the copy of the reference's examples lives.
 pub fn reference_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../website/docs/reference")
+        .join("tests/reference/pages")
         .canonicalize()
         .expect("the reference is part of the repository")
 }

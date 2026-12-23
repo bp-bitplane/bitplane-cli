@@ -12,7 +12,7 @@
 # release in a `postinstall` script. The outcome a user sees is the same — one
 # binary, nothing compiled — but it needs network access and runs scripts at
 # install time, so `npm install --ignore-scripts` and an offline mirror do not
-# work. See `website/docs/install.md`, which documents what actually ships.
+# work.
 
 [workspace]
 members = ["cargo:."]

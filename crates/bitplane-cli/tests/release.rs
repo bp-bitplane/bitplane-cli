@@ -1,10 +1,10 @@
 //! The release plumbing, held to what it promised.
 //!
 //! `dist-workspace.toml` is the single source of the channel set: the targets,
-//! the installers, and the names a user types. Three other files repeat parts
-//! of it — the generated release workflow, the pull-request checks in
-//! `rust.yml`, and the install page people actually read — and each repetition
-//! is somewhere the truth can rot quietly.
+//! the installers, and the names a user types. Two other files here repeat parts
+//! of it — the generated release workflow and the pull-request checks in
+//! `rust.yml` — and each repetition is somewhere the truth can rot quietly. The
+//! install page repeats it too, but lives in bitplane-docs, out of reach here.
 //!
 //! So each is asserted against the config rather than against a list kept here.
 //! The one thing stated in this file is **ADR-0001's four targets**, because
@@ -169,40 +169,6 @@ fn the_generated_workflow_was_generated_from_this_config() {
     );
 }
 
-/// The install page is the specification for this ticket, and it names the
-/// files a user downloads. Those names are dist's to choose, not the page's.
-#[test]
-fn the_install_page_names_the_artefacts_dist_actually_produces() {
-    let page = read(&repo_root().join("website/docs/install.md"));
-    let app = app_name();
-
-    assert!(
-        page.contains(&format!("{app}-installer.sh")),
-        "the install page's `curl` URL does not name `{app}-installer.sh`, \
-         which is the file dist puts on the release.\n  \
-         The app name is the cargo package name; `npm-package` renames the npm \
-         channel and nothing else."
-    );
-
-    let config = config();
-    let npm = config["dist"]["npm-package"]
-        .as_str()
-        .expect("the npm channel is published under a stated name");
-    assert!(
-        page.contains(&format!("npm install -g {npm}")),
-        "the install page tells people to `npm install -g` something other \
-         than `{npm}`, which is the name dist publishes under"
-    );
-
-    for target in TARGETS {
-        assert!(
-            page.contains(target),
-            "the install page's platform table does not name {target}, so a \
-             reader cannot tell which archive on the release is theirs"
-        );
-    }
-}
-
 /// A release artefact should be the binary `cargo build --release` produces,
 /// not a near relative of it with different optimisation settings.
 #[test]
@@ -234,17 +200,6 @@ fn the_release_profile_is_the_profile_releases_are_built_with() {
 /// The one config every other assertion reads.
 fn config() -> DocumentMut {
     document(&repo_root().join("dist-workspace.toml"))
-}
-
-/// What dist calls the app, which is what it puts in the middle of every
-/// artefact name. dist takes it from the cargo package and offers no override —
-/// `npm-package` renames the npm channel and nothing else — so renaming this
-/// crate renames the installer, and the install page has to follow.
-fn app_name() -> String {
-    document(&crate_manifest("bitplane-cli"))["package"]["name"]
-        .as_str()
-        .expect("the CLI crate is named")
-        .to_owned()
 }
 
 fn workflow(name: &str) -> PathBuf {

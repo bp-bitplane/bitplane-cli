@@ -78,7 +78,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       # Every documented example, against the binary. Red here means a page
-      # under website/docs/reference/ and `bp` disagree — see CONTRIBUTING.md.
+      # under crates/bitplane-cli/tests/reference/pages/ and `bp` disagree — see CONTRIBUTING.md.
       - run: cargo test --test reference
 
   # `release.yml` is generated from `dist-workspace.toml`, and a generator's

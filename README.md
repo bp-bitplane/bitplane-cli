@@ -5,7 +5,7 @@ needs to read it, the docs need to say so — three repos, three branches, three
 working trees to make, keep straight and remember to clean up. bitplane makes
 that set a single thing you can create and tear down with one command.
 
-Full documentation: <https://alfonzalfonz.github.io/bitplane/>
+Full documentation: <https://bitplane.cloud/docs/cli>
 
 ## What is a plane
 
@@ -38,8 +38,8 @@ TODO
 ### Build from source
 
 ```sh
-git clone https://github.com/AlfonzAlfonz/bitplane
-cd bitplane
+git clone https://github.com/bp-bitplane/bitplane-cli
+cd bitplane-cli
 cargo build --release
 ```
 
@@ -50,7 +50,7 @@ automatically.
 Alternatively, install straight from the repository:
 
 ```sh
-cargo install --git https://github.com/AlfonzAlfonz/bitplane bitplane-cli
+cargo install --git https://github.com/bp-bitplane/bitplane-cli bitplane-cli
 ```
 
 Check it worked:
