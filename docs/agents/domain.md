@@ -6,9 +6,11 @@ The domain is documented on [bitplane.cloud](https://bitplane.cloud/docs/cli), w
 
 ## Before exploring, read these
 
-- **[The CLI's glossary](https://bitplane.cloud/docs/cli/glossary)**: the terms that belong to `bp`.
-- **[The protocol's glossary](https://protocol.bitplane.cloud/reference/glossary)**: the terms every bitplane tool shares, such as plane, member and project.
-- **[The CLI's docs](https://bitplane.cloud/docs/cli)**: concepts, guides and a reference page per command.
+Each is given as a path in a sibling checkout, relative to this repo's root, and as a URL. Read the checkout when it exists: it can be ahead of the site.
+
+- **The CLI's glossary**, `../bitplane-docs/docs/cli/glossary.md` or [online](https://bitplane.cloud/docs/cli/glossary): the terms that belong to `bp`.
+- **The protocol's glossary**, `../bitplane-protocol/GLOSSARY.md` or [online](https://protocol.bitplane.cloud/reference/glossary): the terms every bitplane tool shares, such as plane, member and project.
+- **The CLI's docs**, `../bitplane-docs/docs/cli/` or [online](https://bitplane.cloud/docs/cli): concepts, guides and a reference page per command.
 
 ## Use the glossary's vocabulary
 
