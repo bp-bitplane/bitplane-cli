@@ -18,6 +18,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use crate::agents_md::{AGENTS_MD, AGENTS_MD_NAME};
 use crate::directories::Directories;
 use crate::error::{EngineError, Occupant};
 use crate::fsio::{self, write_atomically};
@@ -186,6 +187,20 @@ impl ClaimedPlane {
     /// Writes the membership.
     pub fn write_plane_file(&self, file: &PlaneFile) -> Result<(), EngineError> {
         write_atomically(&self.path.join(PLANE_FILE_NAME), &file.render())
+    }
+
+    /// Writes the plane's `AGENTS.md`, unless there is something of that name
+    /// already, a dangling symlink included.
+    pub fn write_agents_md(&self) -> Result<(), EngineError> {
+        let path = self.path.join(AGENTS_MD_NAME);
+
+        match fs::symlink_metadata(&path) {
+            Ok(_) => Ok(()),
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
+                write_atomically(&path, AGENTS_MD)
+            }
+            Err(err) => Err(EngineError::io(&path, err)),
+        }
     }
 
     /// Throws the whole claim away.
@@ -458,6 +473,19 @@ pub const LOCK_TIMEOUT: Duration = lock::DEFAULT_TIMEOUT;
 mod tests {
     use super::*;
     use crate::testing::scratch_dir;
+
+    #[test]
+    fn an_agents_md_that_is_already_there_is_kept() {
+        let (directories, _) = somewhere("agents-md-kept");
+        let claimed =
+            ClaimedPlane::claim(&directories, PlaneId::parse("auth-work").unwrap()).unwrap();
+        let path = claimed.path().join("AGENTS.md");
+        fs::write(&path, "mine\n").unwrap();
+
+        claimed.write_agents_md().unwrap();
+
+        assert_eq!(fs::read_to_string(&path).unwrap(), "mine\n");
+    }
 
     #[test]
     fn a_claim_creates_the_directory_the_id_names() {

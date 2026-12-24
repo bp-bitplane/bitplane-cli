@@ -132,6 +132,7 @@ fn bp(args: &[&str]) -> Output {
         .env("XDG_DATA_HOME", nowhere.join("xdg-data"))
         .env_remove("BITPLANE_PLANES_DIR")
         .env_remove("BITPLANE_PROJECTS_DIR")
+        .env_remove("BITPLANE_AGENTS_MD")
         .output()
         .expect("run bp")
 }
