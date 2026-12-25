@@ -280,7 +280,8 @@ fn sealed_off(command: &mut Command, root: &Path) {
         .env("XDG_CONFIG_HOME", root.join("xdg-config"))
         .env("XDG_DATA_HOME", root.join("xdg-data"))
         .env_remove("BITPLANE_PLANES_DIR")
-        .env_remove("BITPLANE_PROJECTS_DIR");
+        .env_remove("BITPLANE_PROJECTS_DIR")
+        .env_remove("BITPLANE_AGENTS_MD");
 }
 
 /// How long a script took is real elapsed time, so the rows are compared with

@@ -10,6 +10,7 @@
 //! that Windows stays possible later.
 
 pub mod add;
+pub mod agents_md;
 #[cfg(feature = "typescript")]
 pub mod contract;
 pub mod create;

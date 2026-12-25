@@ -4,8 +4,9 @@
 //! 1. mkdir <plane-dir>            ← the claim, atomic, EEXIST is fatal
 //! 2. write .bitplane/incomplete   ← the latch
 //! 3. write plane.toml             ← the membership
-//! 4. git worktree add, per member ← the abort window
-//! 5. unlink .bitplane/incomplete  ← the point of no return
+//! 4. write AGENTS.md              ← for coding agents, then the user's
+//! 5. git worktree add, per member ← the abort window
+//! 6. unlink .bitplane/incomplete  ← the point of no return
 //! ```
 //!
 //! **The step ordering is the load-bearing part.** Everything expensive or
@@ -30,7 +31,7 @@
 //! user asked for has to resolve against what the forge actually has rather
 //! than against whatever this host last saw.
 //!
-//! **`post_worktree_create` scripts run after step 5**, past the point of no
+//! **`post_worktree_create` scripts run after step 6**, past the point of no
 //! return, which is what makes *"a script failure never unwinds
 //! anything"* true by construction: by then there is nothing left to stop. The
 //! plane is kept and the run exits `1`, because exiting `0` would hide a real
@@ -62,6 +63,8 @@ pub struct CreateContext<'a> {
     /// What a member path's leading `~` means. `None` where the host has no
     /// home directory, which makes `~/…` a path called `~`.
     pub home: Option<&'a Path>,
+    /// Whether the plane root gets an `AGENTS.md`.
+    pub write_agents_md: bool,
     pub interrupt: Interrupt,
     /// Called once if the plane's lock is contended, so a caller can say
     /// `waiting for …` without the common case printing anything.
@@ -114,6 +117,9 @@ pub fn plane_create(
 
     claimed.latch()?;
     claimed.write_plane_file(&membership(claimed.id().clone(), &planned))?;
+    if context.write_agents_md {
+        claimed.write_agents_md()?;
+    }
 
     let members = worktrees::build(
         &planned,

@@ -468,7 +468,8 @@ impl World {
             .env("XDG_CONFIG_HOME", self.home.join(".config"))
             .env("XDG_DATA_HOME", self.home.join(".local/share"))
             .env_remove("BITPLANE_PLANES_DIR")
-            .env_remove("BITPLANE_PROJECTS_DIR");
+            .env_remove("BITPLANE_PROJECTS_DIR")
+            .env_remove("BITPLANE_AGENTS_MD");
 
         if let Some(shim) = &self.shim {
             let path = std::env::var("PATH").unwrap_or_default();

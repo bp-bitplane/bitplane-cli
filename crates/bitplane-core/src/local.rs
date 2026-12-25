@@ -3,6 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use crate::add::{self, AddContext};
+use crate::agents_md;
 use crate::create::{self, CreateContext};
 use crate::destroy::{self, TeardownContext};
 use crate::directories::{Directories, Environment, SystemEnvironment};
@@ -36,6 +37,7 @@ pub struct LocalEngine {
     prerequisite: GitPrerequisite<SystemGit>,
     git: Git,
     home: Option<PathBuf>,
+    write_agents_md: bool,
     interrupt: Interrupt,
     on_lock_wait: Box<dyn Fn(&Path) + Send + Sync>,
     on_script_output: ScriptSink,
@@ -50,6 +52,7 @@ impl LocalEngine {
             prerequisite: GitPrerequisite::new(SystemGit::new()),
             git: Git::new(),
             home: SystemEnvironment.home(),
+            write_agents_md: agents_md::is_enabled(&SystemEnvironment),
             interrupt: Interrupt::never(),
             on_lock_wait: Box::new(|_| {}),
             on_script_output: Box::new(|_| {}),
@@ -174,6 +177,7 @@ impl Engine for LocalEngine {
                 directories: &self.directories,
                 git: &self.git,
                 home: self.home.as_deref(),
+                write_agents_md: self.write_agents_md,
                 interrupt: self.interrupt,
                 on_lock_wait: &*self.on_lock_wait,
                 on_script_output: &*self.on_script_output,

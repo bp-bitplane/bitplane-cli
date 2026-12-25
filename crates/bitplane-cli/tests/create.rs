@@ -133,6 +133,107 @@ fn here_makes_the_plane_in_the_current_directory_and_names_it_after_it() {
 }
 
 #[test]
+fn create_writes_an_agents_md_into_the_plane_root() {
+    let host = Host::new("cli-create-agents-md");
+    let alpha = host.repository("alpha");
+
+    let run = host.create_auth_work(&alpha, None);
+
+    assert_eq!(run.status.code(), Some(0), "stderr: {}", stderr(&run));
+    let written = fs::read_to_string(host.agents_md()).unwrap();
+    assert!(written.starts_with("# Bitplane plane\n"), "got: {written}");
+    assert!(
+        written.contains("run git commands inside a member"),
+        "got: {written}"
+    );
+}
+
+#[test]
+fn create_here_writes_an_agents_md_too() {
+    let host = Host::new("cli-create-here-agents-md");
+    let alpha = host.repository("alpha");
+    let here = host.planes().join("auth-work");
+    fs::create_dir_all(&here).unwrap();
+
+    let run = host.bp_in(
+        &here,
+        &[
+            "create",
+            &alpha.display().to_string(),
+            "-b",
+            "feat-login",
+            "--here",
+        ],
+    );
+
+    assert_eq!(run.status.code(), Some(0), "stderr: {}", stderr(&run));
+    assert!(host.agents_md().is_file());
+}
+
+#[test]
+fn bitplane_agents_md_turns_the_file_off_only_for_0_and_false() {
+    for (value, written) in [("0", false), ("false", false), ("1", true), ("", true)] {
+        let host = Host::new("cli-create-agents-md-env");
+        let alpha = host.repository("alpha");
+
+        let run = host.create_auth_work(&alpha, Some(value));
+
+        assert_eq!(run.status.code(), Some(0), "stderr: {}", stderr(&run));
+        assert_eq!(
+            host.agents_md().exists(),
+            written,
+            "BITPLANE_AGENTS_MD={value:?}"
+        );
+    }
+}
+
+#[test]
+fn a_failed_create_leaves_no_agents_md() {
+    let host = Host::new("cli-create-agents-md-abort");
+    let alpha = host.repository("alpha");
+    let witness = host.root.join("agents-md-was-there");
+    // Runs in the new worktree, `<plane>/repos/alpha`, and fails the create.
+    post_checkout(
+        &alpha,
+        &format!(
+            "test -f ../../AGENTS.md && touch '{}'\nexit 1",
+            witness.display()
+        ),
+    );
+
+    let run = host.create_auth_work(&alpha, None);
+
+    assert_eq!(run.status.code(), Some(1), "stderr: {}", stderr(&run));
+    assert!(
+        witness.exists(),
+        "the file is written before the worktrees are added"
+    );
+    assert!(!host.planes().join("auth-work").exists());
+}
+
+#[test]
+fn an_edited_agents_md_survives_add_and_rm_and_goes_with_destroy() {
+    let host = Host::new("cli-create-agents-md-edited");
+    let alpha = host.repository("alpha");
+    let beta = host.repository("beta").display().to_string();
+    host.create_auth_work(&alpha, None);
+    fs::write(host.agents_md(), "mine\n").unwrap();
+
+    for arguments in [
+        vec!["add", &beta, "-b", "feat-login", "-p", "auth-work"],
+        vec!["rm", &beta, "-p", "auth-work", "--waive", "unpushed"],
+    ] {
+        let run = host.bp(&arguments);
+        assert_eq!(run.status.code(), Some(0), "stderr: {}", stderr(&run));
+        assert_eq!(fs::read_to_string(host.agents_md()).unwrap(), "mine\n");
+    }
+
+    let run = host.bp(&["destroy", "-p", "auth-work", "--waive", "unpushed"]);
+    assert_eq!(run.status.code(), Some(0), "stderr: {}", stderr(&run));
+    assert!(!host.planes().join("auth-work").exists());
+}
+
+#[test]
 fn here_cannot_be_combined_with_an_id() {
     let host = Host::new("cli-create-here-id");
     let alpha = host.repository("alpha");
@@ -284,17 +385,17 @@ const CHECKOUT_DAWDLE: Duration = Duration::from_secs(2);
 /// Makes `git worktree add` slow, deterministically, without a sleep in the
 /// test itself: git runs `post-checkout` in the new worktree.
 fn dawdle_on_checkout(repository: &Path) {
+    post_checkout(repository, &format!("sleep {}", CHECKOUT_DAWDLE.as_secs()));
+}
+
+fn post_checkout(repository: &Path, script: &str) {
     use std::os::unix::fs::PermissionsExt;
 
     let hooks = repository.join(".git").join("hooks");
     fs::create_dir_all(&hooks).unwrap();
 
     let hook = hooks.join("post-checkout");
-    fs::write(
-        &hook,
-        format!("#!/bin/sh\nsleep {}\n", CHECKOUT_DAWDLE.as_secs()),
-    )
-    .unwrap();
+    fs::write(&hook, format!("#!/bin/sh\n{script}\n")).unwrap();
     fs::set_permissions(&hook, fs::Permissions::from_mode(0o755)).unwrap();
 }
 
@@ -333,7 +434,8 @@ fn sealed_off(command: &mut Command, root: &Path) {
         .env("XDG_CONFIG_HOME", root.join("xdg-config"))
         .env("XDG_DATA_HOME", root.join("xdg-data"))
         .env_remove("BITPLANE_PLANES_DIR")
-        .env_remove("BITPLANE_PROJECTS_DIR");
+        .env_remove("BITPLANE_PROJECTS_DIR")
+        .env_remove("BITPLANE_AGENTS_MD");
 }
 
 fn stdout(run: &Output) -> String {
@@ -366,6 +468,21 @@ impl Host {
 
     fn planes(&self) -> PathBuf {
         self.root.join("planes")
+    }
+
+    fn agents_md(&self) -> PathBuf {
+        self.planes().join("auth-work").join("AGENTS.md")
+    }
+
+    /// Creates `auth-work` with one member, under a `BITPLANE_AGENTS_MD`.
+    fn create_auth_work(&self, member: &Path, agents_md: Option<&str>) -> Output {
+        let member = member.display().to_string();
+        let mut command =
+            self.command(&["create", &member, "-b", "feat-login", "--id", "auth-work"]);
+        if let Some(value) = agents_md {
+            command.env("BITPLANE_AGENTS_MD", value);
+        }
+        command.output().expect("run bp")
     }
 
     fn bp(&self, arguments: &[&str]) -> Output {
