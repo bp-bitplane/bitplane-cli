@@ -1,5 +1,9 @@
 # bitplane
 
+The `bp` CLI: creates and removes planes, which are named sets of git worktrees.
+
+Before changing a command, its flags or its output, read [CONTRIBUTING.md](CONTRIBUTING.md): the reference pages are executable tests, and a new command or example needs a case.
+
 ## Agent skills
 
 ### Issue tracker
